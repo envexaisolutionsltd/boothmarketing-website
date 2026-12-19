@@ -1,3 +1,6 @@
+import { createRequire } from 'node:module'
+const maintenance = createRequire(import.meta.url)('./lib/maintenance-config.json')
+
 /** @type {import('next').NextConfig} */
 const nextConfig={
   poweredByHeader:false,
@@ -5,6 +8,8 @@ const nextConfig={
     unoptimized:true
   },
   async redirects(){
+    // Redirects run before middleware. Pause them so every URL is gated.
+    if (maintenance.enabled) return []
     return [
       {source:'/websites',destination:'/what-we-automate',permanent:true},
       {source:'/website-audit',destination:'/automation-audit',permanent:true},
