@@ -442,3 +442,99 @@ button,a { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion:reduce) {
   .booth-public * { scroll-behavior:auto !important; }
 }
+
+
+/* Acquisition-focused public layout */
+.redesign .rd-hero, .redesign .rd-hero-grid {
+  background: radial-gradient(ellipse at 82% 12%, rgba(126,35,45,.19), transparent 45%), #090909;
+}
+.redesign .rd-hero { border-bottom: 1px solid #292526; }
+.redesign .rd-hero-grid {
+  background: transparent;
+  display: grid;
+  grid-template-columns: minmax(0,1.25fr) minmax(300px,.75fr);
+  align-items: center;
+  gap: clamp(32px,5vw,76px);
+  padding-block: clamp(48px,7vw,100px);
+}
+.redesign .rd-eyebrow, .redesign .rd-kicker, .redesign .rd-index, .redesign .rd-flow-head, .redesign .rd-flow-foot {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: .1em;
+  line-height: 1.55;
+  text-transform: uppercase;
+}
+.redesign .rd-eyebrow { display: flex; align-items: center; gap: 10px; color: #d4c7b9; }
+.redesign .rd-eyebrow span, .redesign .rd-live i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #d92f3c; flex: none; }
+.redesign .rd-hero h1, .redesign .rd-page-title {
+  font-weight: 450;
+  font-size: clamp(40px,5.3vw,76px);
+  letter-spacing: -.055em;
+  line-height: 1.03;
+  margin-top: 22px;
+  text-wrap: balance;
+}
+.redesign .rd-hero h1 em { font-style: normal; color: #e4b9b6; }
+.redesign .rd-lead { font-size: clamp(16px,1.5vw,20px); line-height: 1.65; color: #bdb9b8; max-width: 660px; margin-top: 22px; }
+.redesign .rd-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 25px; }
+.redesign .booth-primary:not(.booth-header-cta) { display: inline-flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; }
+.redesign .rd-text-link { display: inline-flex; align-items: center; gap: 8px; color: #e9d7d0; font-size: 14px; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
+.redesign .rd-text-link:hover { color: #fff; }
+.redesign .rd-note { color: #a19b99; font-size: 13px; line-height: 1.6; margin-top: 14px; }
+.redesign .rd-flow, .redesign .rd-card {
+  border: 1px solid rgba(255,255,255,.14);
+  background: linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.012)), #121111;
+  border-radius: 18px;
+  padding: clamp(20px,2.2vw,32px);
+}
+.redesign .rd-flow { box-shadow: 0 24px 60px #0006, inset 0 1px 0 #ffffff15; }
+.redesign .rd-flow-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: #aaa09d; }
+.redesign .rd-live { display: inline-flex; align-items: center; gap: 7px; }
+.redesign .rd-live i { width: 6px; height: 6px; }
+.redesign .rd-flow h2 { font-size: clamp(23px,2.2vw,32px); line-height: 1.15; letter-spacing: -.04em; margin: 18px 0 22px; }
+.redesign .rd-stage { display: grid; grid-template-columns: 28px 1fr 18px; gap: 10px; align-items: center; padding: 13px 0; border-top: 1px solid #302a2a; }
+.redesign .rd-stage > span { font: 11px ui-monospace,monospace; color: #d17e81; }
+.redesign .rd-stage strong { font-size: 15px; font-weight: 550; }
+.redesign .rd-stage p, .redesign .rd-card > p:not(.rd-index) { color: #aaa5a3; font-size: 15px; line-height: 1.6; }
+.redesign .rd-stage p { font-size: 13px; }
+.redesign .rd-stage svg { color: #c78e88; }
+.redesign .rd-flow-foot { border-top: 1px solid #302a2a; padding-top: 14px; color: #aaa09d; font-size: 10px; }
+.redesign .rd-section { padding-block: clamp(42px,6vw,84px); border-bottom: 1px solid #262323; background: #101010; }
+.redesign .rd-section.rd-alt { background: #0b0a0a; }
+.redesign .rd-section.rd-hero { background: radial-gradient(ellipse at 85% 0%,#281416,transparent 55%),#090909; }
+.redesign .rd-kicker, .redesign .rd-index { color: #ce8986; }
+.redesign .rd-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin: 12px 0 26px; }
+.redesign .rd-section-heading h2, .redesign .rd-persona h2 { font-size: clamp(30px,3.8vw,52px); letter-spacing: -.045em; line-height: 1.08; font-weight: 450; }
+.redesign .rd-section-heading > p { max-width: 430px; color: #aaa5a3; font-size: 16px; line-height: 1.65; }
+.redesign .rd-cards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.redesign .rd-card { display: flex; flex-direction: column; align-items: start; }
+.redesign .rd-card h3 { font-size: clamp(21px,2vw,27px); letter-spacing: -.035em; line-height: 1.2; margin: 14px 0 10px; }
+.redesign .rd-card .rd-text-link { margin-top: auto; padding-top: 10px; }
+.redesign .rd-persona { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px,5vw,70px); align-items: start; }
+.redesign .rd-persona h2 { margin-top: 14px; }
+.redesign section[id] { scroll-margin-top: 90px; }
+.redesign .rd-calculator { margin-top: 12px; }
+.redesign .rd-calculator summary { cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: clamp(22px,3vw,36px); letter-spacing: -.035em; list-style: none; }
+.redesign .rd-calculator summary::-webkit-details-marker { display: none; }
+.redesign :is(a,button,summary):focus-visible { outline: 2px solid #ee8d88; outline-offset: 4px; }
+@media (max-width: 850px) {
+  .redesign .rd-hero-grid { grid-template-columns: 1fr; }
+  .redesign .rd-cards { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 600px) {
+  .redesign .rd-cards, .redesign .rd-persona { grid-template-columns: 1fr; }
+  .redesign .rd-section-heading { display: block; }
+  .redesign .rd-section-heading > p { margin-top: 12px; }
+  .redesign .rd-actions { align-items: stretch; }
+  .redesign .rd-hero-grid { padding-block: 38px; }
+}
+
+.redesign .rd-list { border-top: 1px solid #302a2a; }
+.redesign .rd-list-row { display: grid; grid-template-columns: 52px minmax(140px,.7fr) minmax(0,1.3fr); gap: 20px; padding-block: 24px; border-bottom: 1px solid #302a2a; }
+.redesign .rd-list-row h3 { font-size: clamp(21px,2.4vw,30px); letter-spacing: -.035em; line-height: 1.2; }
+.redesign .rd-list-row p { color: #b8b2b0; font-size: 16px; line-height: 1.65; }
+.redesign .rd-list-row p.rd-detail { color: #9e9794; font-size: 14px; margin-top: 10px; }
+@media (max-width: 600px) {
+  .redesign .rd-list-row { grid-template-columns: 32px 1fr; gap: 8px 12px; }
+  .redesign .rd-list-row > div { grid-column: 2; }
+}

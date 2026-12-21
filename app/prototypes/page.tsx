@@ -1,19 +1,11 @@
-import { ArrowRight, Check } from 'lucide-react'
-import Link from 'next/link'
-import SiteHeader from '../../components/SiteHeader'
-import SiteFooter from '../../components/SiteFooter'
+import EditorialPage from '../../components/EditorialPage'
 
-const examples=[
-  {title:'Lead qualification',problem:'New enquiries arrive through several channels and need manual sorting.',flow:'Collect agreed details, apply clear qualification rules and route the enquiry to the right person.',review:'A person reviews fit, handles exceptions and owns the customer conversation.'},
-  {title:'Customer enquiry handling',problem:'Teams repeatedly answer routine questions or forward requests by hand.',flow:'Use approved information to prepare a response or direct the request to the appropriate team.',review:'Sensitive or uncertain cases are handed to a person.'},
-  {title:'Sales follow-up',problem:'Follow-up depends on remembering which opportunity needs attention.',flow:'Track agreed conditions and prepare or trigger the next follow-up step.',review:'The salesperson remains responsible for timing, context and relationship.'},
-  {title:'Document processing',problem:'Routine documents are opened, read and re-keyed into other systems.',flow:'Extract defined fields, validate them and prepare information for the next workflow step.',review:'Low-confidence data and exceptions stop for review.'},
-  {title:'Internal knowledge retrieval',problem:'Staff spend time searching internal documents or asking colleagues for known information.',flow:'Search an approved knowledge set and return an answer with source context.',review:'The business controls which sources are trusted and which decisions require approval.'},
+const entries = [
+  { title: 'Prospect shortlist', description: 'A sample workflow gathers approved business data and prepares a shortlist against agreed fit criteria.', detail: 'Human review: verify relevance and decide who to contact.' },
+  { title: 'Reply to appointment', description: 'A sample workflow categorises replies, drafts a response and flags interested prospects for scheduling.', detail: 'Human review: approve sensitive replies and own the relationship.' },
+  { title: 'Inbound enquiry routing', description: 'A sample workflow checks incoming details and sends the request to the right team with context.', detail: 'Human review: resolve missing information and unusual cases.' },
+  { title: 'Document handover', description: 'A sample workflow extracts agreed fields from routine documents and prepares a record for the next system.', detail: 'Human review: check uncertain fields before committing changes.' },
 ]
-
-export const metadata={title:'AI Automation Examples | Booth Marketing',description:'Explore illustrative AI automation workflows for lead handling, customer enquiries, follow-up, documents and internal knowledge.'}
-
-export default function Prototypes(){return <main className="booth-public min-h-screen"><SiteHeader/>
-<section className="border-b booth-rule bg-[#080808]"><div className="booth-container py-12 sm:py-16 lg:py-20"><p className="booth-kicker">Automation Examples</p><h1 className="booth-display booth-mobile-heading mt-5 max-w-[900px]">See how practical automation could work.</h1><p className="booth-copy booth-mobile-copy mt-5 max-w-[740px]">These illustrative workflow patterns show how we think about automation. They are not client projects, performance claims or promises that every process should be automated.</p></div></section>
-<section className="booth-section border-b booth-rule"><div className="booth-container"><p className="booth-kicker">01 / Example workflows</p><div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">{examples.map((item,index)=><article key={item.title} className="booth-panel flex h-full flex-col p-5 sm:p-6"><span className="font-mono text-[10px] text-[#777]">0{index+1} / ILLUSTRATIVE WORKFLOW</span><h2 className="booth-display mt-4 text-[26px] leading-tight">{item.title}</h2><div className="mt-5 border-t booth-rule pt-4"><p className="booth-kicker">Where work gets stuck</p><p className="booth-copy mt-2 text-[13px] leading-6">{item.problem}</p></div><div className="mt-4 border-t booth-rule pt-4"><p className="booth-kicker">Possible workflow</p><p className="booth-copy mt-2 text-[13px] leading-6">{item.flow}</p></div><div className="mt-auto border-t booth-rule pt-4"><p className="booth-kicker">Human review</p><p className="mt-2 flex gap-2 text-[12px] leading-6 text-[#c0c0c0]"><Check className="mt-1 h-3.5 w-3.5 shrink-0 text-[#d92f3c]"/>{item.review}</p></div></article>)}</div></div></section>
-<section className="booth-section"><div className="booth-container"><div className="border-y booth-rule py-10 lg:flex lg:items-end lg:justify-between lg:gap-10"><div><p className="booth-kicker">Your process will be different</p><h2 className="booth-display mt-4 max-w-[760px] text-[36px] leading-[1.02] sm:text-[50px]">Start with the work your team keeps doing by hand.</h2><p className="booth-copy mt-5 max-w-[650px] text-[14px] leading-7">We will understand the current workflow first and decide whether automation is a sensible fit.</p></div><Link href="/automation-audit" className="booth-primary mt-7 inline-flex items-center justify-center lg:mt-0">Find an Opportunity<ArrowRight className="ml-2 h-4 w-4"/></Link></div></div></section><SiteFooter/></main>}
+export default function Prototypes() {
+  return <EditorialPage label="Workflow examples" title="See the steps behind the opportunity." intro="These illustrative examples show how a workflow might operate. They do not represent client results or live deployments." sectionLabel="Illustrative workflows" sectionTitle="From trigger to human review." entries={entries} />
+}

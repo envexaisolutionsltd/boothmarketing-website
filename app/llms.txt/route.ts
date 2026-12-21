@@ -17,6 +17,7 @@ export function GET(request: Request) {
     '',
     '## Authoritative URLs',
     `- Homepage: ${publicUrls.home}`,
+    `- Who we help: ${publicUrls.whoWeHelp}`,
     `- What we automate: ${publicUrls.whatWeAutomate}`,
     `- Automation examples: ${publicUrls.prototypes}`,
     `- Automation audit: ${publicUrls.automationAudit}`,
@@ -53,3 +54,4 @@ export function GET(request: Request) {
     },
   })
 }
+

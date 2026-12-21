@@ -1,7 +1,7 @@
 export const boothMarketingPublic = {
   companyName: 'Booth Marketing',
   domain: 'https://www.boothmarketing.co.uk',
-  positioning: 'You keep hearing what AI can do. We show you what it can do in your business.',
+  positioning: 'Practical AI automation for qualified enquiries, follow-up and connected business workflows.',
   buyingJourney: ['Business friction', 'Diagnosis', 'Prioritisation', 'Prototype', 'Implementation'],
   whatWeDo: 'Booth Marketing finds repetitive work, bottlenecks and missed opportunities inside established businesses, then builds practical AI automation systems around the processes worth improving.',
   primaryServices: [
@@ -13,7 +13,7 @@ export const boothMarketingPublic = {
     { name: 'Build & Bounce', description: 'Build, test and document the agreed automation before handing it over to the business.' },
     { name: 'Build & Maintain', description: 'Ongoing support, monitoring and improvement for implemented automation systems where appropriate.' },
   ],
-  idealCustomer: 'An established business that knows AI may create useful operational leverage but does not yet know what should be automated, how it should work, or which opportunity should be tackled first.',
+  idealCustomer: 'An established B2B business whose owners, sales leads or operations teams want to improve prospecting, enquiry handling, follow-up or internal handovers.',
   problemsSolved: [
     'Repetitive manual work consuming staff time',
     'Slow lead and customer enquiry handling',
@@ -37,3 +37,4 @@ export const boothMarketingPublic = {
   engagementNote: 'Work is scoped around the business problem rather than a fixed technology package. Booth Marketing does not publish fabricated results, guarantees, client claims or fixed delivery commitments.',
 } as const
 export type BoothMarketingPublic = typeof boothMarketingPublic
+

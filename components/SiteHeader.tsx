@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 import BoothLogo from './BoothLogo'
 
 const links = [
+  ['Who We Help', '/who-we-help'],
   ['What We Automate', '/what-we-automate'],
   ['Prototypes', '/prototypes'],
   ['How It Works', '/how-it-works'],
@@ -39,7 +40,7 @@ export default function SiteHeader() {
 
   const mobileMenu = open && typeof document !== 'undefined'
     ? createPortal(
-      <div className="fixed inset-0 z-[1000] lg:hidden" data-mobile-navigation>
+      <div className="fixed inset-0 z-[1000] xl:hidden" data-mobile-navigation>
         <button
           aria-label="Close menu overlay"
           onClick={() => setOpen(false)}
@@ -50,7 +51,7 @@ export default function SiteHeader() {
           role="dialog"
           aria-modal="true"
           aria-label="Site navigation"
-          className="booth-glass-menu absolute right-0 top-0 z-10 flex h-[100dvh] w-[75vw] min-w-[270px] max-w-[360px] flex-col border-l border-[#242424] p-5 text-[#f3f3f3]"
+          className="booth-glass-menu absolute right-0 top-0 z-10 flex h-[100dvh] overflow-y-auto w-[75vw] min-w-[270px] max-w-[360px] flex-col border-l border-[#242424] p-5 text-[#f3f3f3]"
           style={{
             borderColor: 'rgba(255,255,255,.18)',
             background: 'linear-gradient(150deg,rgba(255,255,255,.09),rgba(255,255,255,.018) 52%),rgba(15,15,15,.96)',
@@ -93,7 +94,7 @@ export default function SiteHeader() {
             </Link>
           </nav>
           <p className="mt-auto border-t border-[#242424] pt-5 text-[11px] leading-5 text-[#777]">
-            Practical AI automation for businesses that know AI matters but do not know where to start.
+            Practical automation for established B2B teams.
           </p>
         </aside>
       </div>,
@@ -111,7 +112,7 @@ export default function SiteHeader() {
       <header className="sticky top-0 z-50 w-full border-b border-[#242424] booth-glass-header text-[#f3f3f3]">
         <div className="booth-header-container booth-glass-bar flex min-h-[56px] items-center justify-between gap-3">
           <BoothLogo />
-          <nav className="hidden items-center gap-6 lg:flex" aria-label="Primary navigation">
+          <nav className="hidden items-center gap-5 xl:flex" aria-label="Primary navigation">
             {links.map(([label, href]) => (
               <Link key={href} href={href} className="text-[11px] uppercase tracking-[.08em] text-[#9c9c9c] transition hover:text-white">
                 {label}
@@ -128,7 +129,7 @@ export default function SiteHeader() {
               aria-label="Open menu"
               aria-expanded={open}
               aria-controls="booth-mobile-navigation"
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-[#303030] lg:hidden"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-[#303030] xl:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -139,3 +140,4 @@ export default function SiteHeader() {
     </>
   )
 }
+

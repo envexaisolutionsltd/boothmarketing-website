@@ -2,7 +2,7 @@ name: Agent & Discovery Build Check
 
 on:
   push:
-    branches: [main, webmcp-production-ready, webmcp-resilience]
+    branches: [main, testing, webmcp-production-ready, webmcp-resilience]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -25,3 +25,4 @@ jobs:
         env:
           NEXT_PUBLIC_WEBMCP_ENABLED: 'true'
         run: npm run build
+
