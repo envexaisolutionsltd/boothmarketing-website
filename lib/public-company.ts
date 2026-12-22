@@ -1,9 +1,9 @@
 export const boothMarketingPublic = {
   companyName: 'Booth Marketing',
   domain: 'https://www.boothmarketing.co.uk',
-  positioning: 'Intelligent systems. Exceptional businesses.',
+  positioning: "Your business has grown. Your systems haven't.",
   buyingJourney: ['Business friction', 'Diagnosis', 'Prioritisation', 'Prototype', 'Implementation'],
-  whatWeDo: 'Booth Marketing designs practical AI agents, connected workflows and business systems around the way established businesses work. We diagnose and prioritise repetitive work, bottlenecks and missed opportunities before implementing automation.',
+  whatWeDo: 'Booth Marketing helps owners of growing UK service businesses address repetitive admin, delayed enquiries, missed follow-ups and disconnected tools. We diagnose where time and opportunities are lost, compare likely value with cost, test possible workflows and implement agreed systems with appropriate human oversight.',
   primaryServices: [
     { name: 'AI Opportunity Diagnosis', description: 'Understand the current process, identify bottlenecks and decide which automation opportunities are commercially worth investigating.' },
     { name: 'AI Automation Prototypes', description: 'Focused demonstrations that make a proposed workflow tangible before a larger implementation.' },
@@ -13,7 +13,7 @@ export const boothMarketingPublic = {
     { name: 'Build & Bounce', description: 'Build, test and document the agreed automation before handing it over to the business.' },
     { name: 'Build & Maintain', description: 'Ongoing support, monitoring and improvement for implemented automation systems where appropriate.' },
   ],
-  idealCustomer: 'An established business that knows AI may create useful operational leverage but does not yet know what should be automated, how it should work, or which opportunity should be tackled first.',
+  idealCustomer: 'An owner or managing director of an established, growing UK service business whose team relies on inboxes, spreadsheets, disconnected software and manual follow-ups. They want more capacity and better visibility, not technology for its own sake, and may be sceptical about AI cost, reliability, compatibility and staff impact.',
   problemsSolved: [
     'Repetitive manual work consuming staff time',
     'Slow lead and customer enquiry handling',
@@ -21,7 +21,7 @@ export const boothMarketingPublic = {
     'Follow-ups that depend on somebody remembering',
     'Routine document and inbox processing',
     'Information that is difficult for teams to retrieve',
-    'Uncertainty about where AI can create practical business value',
+    'Owner dependency and uncertainty about where AI can create practical business value',
   ],
   process: [
     { step: 1, name: 'Diagnose', description: 'Understand how work currently moves through the business and where friction appears.' },
@@ -34,6 +34,6 @@ export const boothMarketingPublic = {
     { name: 'Find an Automation Opportunity', path: '/automation-audit', description: 'Describe the operational friction in your business so Booth can identify where automation may be worth exploring.' },
     { name: 'See a Working Prototype', path: '/prototypes', description: 'Explore demonstration systems that show how practical AI automation can work inside common business processes.' },
   ],
-  engagementNote: 'Work is scoped around the business problem rather than a fixed technology package. Booth Marketing does not publish fabricated results, guarantees, client claims or fixed delivery commitments.',
+  engagementNote: 'The initial automation audit is free and does not commit either party to paid work. Any implementation is scoped and priced separately. We compare the proposed benefit with complexity, costs, risk and human review requirements. Booth Marketing does not publish fabricated results, guarantees, client claims or fixed delivery commitments.',
 } as const
 export type BoothMarketingPublic = typeof boothMarketingPublic
