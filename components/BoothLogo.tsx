@@ -1,10 +1,5 @@
 import Link from 'next/link'
-
-type BoothLogoProps = {
-  className?: string
-  priorityLabel?: string
-}
-
-export default function BoothLogo({ className = 'w-[96px] sm:w-[124px]', priorityLabel = 'Booth Marketing home' }: BoothLogoProps) {
-  return <Link href="/" aria-label={priorityLabel} className="inline-flex min-w-0 items-center"><img src="/booth-marketing-logo.png" alt="Booth Marketing" className={`block h-auto max-w-full object-contain ${className}`} /></Link>
+type BoothLogoProps={className?:string;priorityLabel?:string}
+export default function BoothLogo({className='',priorityLabel='Booth Marketing home'}: BoothLogoProps){
+  return <Link href="/" aria-label={priorityLabel} className={`studio-brand ${className}`}><img src="/booth-marketing-logo.png" alt="Booth Marketing" width={500} height={500}/></Link>
 }

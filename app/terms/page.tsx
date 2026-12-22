@@ -5,7 +5,7 @@ export default function TermsPage() {
   return (
     <main className="min-h-screen bg-[#090a0b] text-[#f4f4f3]">
       <SiteHeader />
-      <section className="py-12 sm:py-16">
+      <section id="main-content" className="py-12 sm:py-16">
         <div className="mx-auto w-[min(900px,calc(100%-28px))]">
           <p className="text-[10px] font-extrabold uppercase tracking-[0.24em] text-[#d8cbb7]">Terms</p>
           <h1 className="mt-4 text-[clamp(38px,8vw,58px)] font-semibold tracking-[-0.05em]">Website Terms of Use</h1>

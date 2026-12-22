@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next'
 import maintenance from '@/lib/maintenance-config.json'
 
 export default function robots(): MetadataRoute.Robots {
-  if (maintenance.enabled) return { rules: { userAgent: '*', disallow: '/' } }
+  if (maintenance.enabled || process.env.NEXT_PUBLIC_BOOTH_PREVIEW === 'true') return { rules: { userAgent: '*', disallow: '/' } }
   return {
     rules: {
       userAgent: '*',

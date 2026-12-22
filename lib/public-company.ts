@@ -1,9 +1,9 @@
 export const boothMarketingPublic = {
   companyName: 'Booth Marketing',
   domain: 'https://www.boothmarketing.co.uk',
-  positioning: 'You keep hearing what AI can do. We show you what it can do in your business.',
+  positioning: 'Intelligent systems. Exceptional businesses.',
   buyingJourney: ['Business friction', 'Diagnosis', 'Prioritisation', 'Prototype', 'Implementation'],
-  whatWeDo: 'Booth Marketing finds repetitive work, bottlenecks and missed opportunities inside established businesses, then builds practical AI automation systems around the processes worth improving.',
+  whatWeDo: 'Booth Marketing designs practical AI agents, connected workflows and business systems around the way established businesses work. We diagnose and prioritise repetitive work, bottlenecks and missed opportunities before implementing automation.',
   primaryServices: [
     { name: 'AI Opportunity Diagnosis', description: 'Understand the current process, identify bottlenecks and decide which automation opportunities are commercially worth investigating.' },
     { name: 'AI Automation Prototypes', description: 'Focused demonstrations that make a proposed workflow tangible before a larger implementation.' },

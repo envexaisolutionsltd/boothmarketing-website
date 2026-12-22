@@ -1,19 +1,59 @@
-import { ArrowRight, Check, Minus } from 'lucide-react'
+import type { Metadata } from 'next'
 import Link from 'next/link'
+import { ArrowUpRight, CheckCircle2, Workflow, Waypoints, ShieldCheck, BarChart3 } from 'lucide-react'
 import SiteHeader from '../components/SiteHeader'
 import SiteFooter from '../components/SiteFooter'
-import TypewriterHeadline from '../components/TypewriterHeadline'
-import AutomationROICalculator from '../components/AutomationROICalculator'
+import WorkflowDemo from '../components/WorkflowDemo'
+import { StudioButton, SectionHeading, CapabilityCards, ProjectCards, ProcessStrip } from '../components/StudioSections'
 
-const CTA=()=> <Link href="/automation-audit" className="booth-primary inline-flex items-center justify-center">Request an Automation Audit<ArrowRight className="ml-2 h-4 w-4"/></Link>
-export default function Page(){return <main className="booth-public min-h-screen"><SiteHeader/>
-<section className="booth-hero relative overflow-hidden border-b booth-rule bg-[#080808]"><div className="booth-container relative py-16 sm:py-20 lg:py-28"><div className="max-w-[930px]"><p className="booth-hero-badge mb-5">Practical automation for real operations</p><h1 className="booth-display booth-mobile-heading mt-5">Your team is spending hours <TypewriterHeadline/></h1><p className="booth-mobile-copy mt-6 max-w-[720px] text-[#aaa]">We help established businesses identify repetitive work, disconnected systems and inefficient workflows, then determine where automation could remove unnecessary handling. You do not need to know what to automate before speaking to us.</p><div className="mt-8"><CTA/></div><p className="mt-5 text-[11px] leading-5 text-[#666]">A practical first conversation. No technical preparation or commitment required.</p></div></div></section>
+export const metadata: Metadata = {
+  title: 'Booth Marketing | AI automation & business systems',
+  description: 'Booth Marketing builds practical AI agents, connected workflows and business systems around the way your team works.',
+}
 
-<section className="booth-section border-b booth-rule"><div className="booth-container"><p className="booth-kicker">01 / Fit</p><h2 className="booth-display mt-4 max-w-[760px] text-[34px] leading-[1.03] sm:text-[48px]">For businesses where people are holding the process together.</h2><div className="mt-9 grid gap-px overflow-hidden rounded-lg border booth-rule bg-[#242424] md:grid-cols-2"><div className="bg-[#101010] p-6 sm:p-8"><p className="booth-kicker">A good fit</p>{['Businesses with real operations','Teams doing repetitive manual work','Owners and operators who want clarity before investing'].map(x=><div key={x} className="mt-5 flex gap-3 border-t booth-rule pt-5 text-[14px] text-[#ccc]"><Check className="h-4 w-4 shrink-0 text-[#d92f3c]"/>{x}</div>)}</div><div className="bg-[#0b0b0b] p-6 sm:p-8"><p className="booth-kicker">Probably not the right fit</p>{['Projects looking for a magic button instead of a defined process','Hobby experiments without an operating business behind them'].map(x=><div key={x} className="mt-5 flex gap-3 border-t booth-rule pt-5 text-[14px] leading-6 text-[#999]"><Minus className="h-4 w-4 shrink-0"/>{x}</div>)}</div></div></div></section>
-
-<section className="booth-section border-b booth-rule bg-[#080808]"><div className="booth-container mb-10"><p className="booth-kicker">02 / Understand the potential</p><h2 className="booth-display mt-4 max-w-[760px] text-[34px] leading-[1.03] sm:text-[48px]">What could repetitive work be costing your team in time?</h2><p className="booth-copy mt-5 text-[14px] leading-7">Explore an illustrative scenario. The figures are not a promise of savings, but a starting point for asking better questions about the work your team does.</p><div className="mt-8"><AutomationROICalculator/></div><div className="mt-7"><CTA/></div></div></section>
-<section className="booth-section border-b booth-rule bg-[#080808]"><div className="booth-container grid gap-10 lg:grid-cols-[.75fr_1.25fr]"><div><p className="booth-kicker">03 / Free Automation Audit</p><h2 className="booth-display mt-4 text-[36px] leading-[1.03] sm:text-[50px]">Understand the opportunity before deciding what to build.</h2><p className="booth-copy mt-5 text-[14px] leading-7">You do not need to diagnose the problem first. We review how work moves between people and tools, then identify where automation may make a practical difference. It is designed to be useful even if no further work happens.</p><div className="mt-7"><CTA/></div></div><div className="border-t booth-rule">{['Repetitive manual processes','Workflow bottlenecks','Disconnected software tools','Tasks that could be automated','Opportunities to reduce wasted time','Potential improvements to operational efficiency'].map((x,i)=><div key={x} className="grid grid-cols-[42px_1fr] gap-3 border-b booth-rule py-5"><span className="font-mono text-[9px] text-[#555]">0{i+1}</span><p className="text-[14px] text-[#bbb]">{x}</p></div>)}</div></div></section>
-
-<section className="booth-section border-b booth-rule"><div className="booth-container"><p className="booth-kicker">04 / What happens next</p><h2 className="booth-display mt-4 max-w-[780px] text-[34px] leading-[1.03] sm:text-[48px]">A straightforward review, not a sales sequence.</h2><div className="mt-9 border-t booth-rule lg:grid lg:grid-cols-3 lg:border-l">{[['01','Short Intro Call','A brief conversation to understand the business, its current processes and the operational challenges it faces.'],['02','No Sales Pitch','The initial conversation is focused on understanding the operation rather than pressuring you into purchasing a service.'],['03','Clear Recommendations','We outline the practical opportunities identified and explain which workflows may benefit from automation.']].map(([n,t,c])=><article key={n} className="border-b booth-rule py-7 lg:min-h-[240px] lg:border-r lg:p-6"><span className="font-mono text-[10px] text-[#555]">{n}</span><h3 className="booth-display mt-5 text-[26px]">{t}</h3><p className="booth-copy mt-4 text-[13px] leading-6">{c}</p></article>)}</div></div></section>
-
-<section className="booth-section bg-[#080808]"><div className="booth-container"><div className="border-y booth-rule py-10 lg:grid lg:grid-cols-[1fr_auto] lg:items-end lg:gap-10 lg:py-14"><div><p className="booth-kicker">Start with clarity</p><h2 className="booth-display mt-4 max-w-[780px] text-[38px] leading-[1.01] sm:text-[54px]">See whether automation belongs in the process before investing in it.</h2><p className="booth-copy mt-5 max-w-[650px] text-[14px] leading-7">The audit is simply a way to identify practical opportunities, understand the constraints and decide whether there is anything worth pursuing.</p></div><div className="mt-7 lg:mt-0"><CTA/></div></div></div></section><SiteFooter/></main>}
+export default function Page() {
+  return <div className="booth-public booth-studio">
+    <SiteHeader />
+    <main id="main-content">
+      <section className="studio-hero">
+        <div className="studio-shell studio-hero-grid">
+          <div className="studio-hero-copy">
+            <p className="studio-eyebrow"><span className="studio-red-dot" />AI automation & business systems</p>
+            <h1>Intelligent systems.<br/><em>Exceptional businesses.</em></h1>
+            <p className="studio-lead">We design and build AI-powered workflows that connect your tools, reduce manual work and help your team focus on growing the business.</p>
+            <div className="studio-actions">
+              <StudioButton href="/automation-audit">Book a consultation</StudioButton>
+              <StudioButton href="/what-we-automate" secondary>Explore solutions</StudioButton>
+            </div>
+            <p className="studio-hero-note"><CheckCircle2 size={15} /> Built around your operations. Not the other way round.</p>
+          </div>
+          <WorkflowDemo />
+        </div>
+        <div className="studio-shell studio-hero-bottom"><span>From first enquiry to everyday operations</span><div><span><Workflow size={15}/> Automate</span><span><Waypoints size={15}/> Connect</span><span><BarChart3 size={15}/> Understand</span></div></div>
+      </section>
+      <section className="studio-section studio-capabilities" id="solutions">
+        <div className="studio-shell">
+          <SectionHeading eyebrow="What we build" title="Give your business room to grow." description="Practical systems that remove unnecessary handling, make information easier to use and keep your people in control." link={{href:'/what-we-automate',label:'All solutions'}} />
+          <CapabilityCards />
+        </div>
+      </section>
+      <section className="studio-section studio-light" id="work">
+        <div className="studio-shell">
+          <SectionHeading eyebrow="From concept to system" title="See the thinking behind the build." description="Explore illustrative workflows and independent design concepts. These are demonstrations of our approach, not claims of client results." link={{href:'/prototypes',label:'Explore workflows'}} />
+          <ProjectCards />
+        </div>
+      </section>
+      <section className="studio-section" id="approach">
+        <div className="studio-shell">
+          <SectionHeading eyebrow="How we work" title="Understand. Build. Improve." description="We start with your actual business, not a predetermined stack. From opportunity audit to implementation, every decision has a reason." link={{href:'/how-it-works',label:'Our approach'}} />
+          <ProcessStrip />
+          <div className="studio-control-panel"><div className="studio-control-icon"><ShieldCheck size={26}/></div><div><h3>Designed for human oversight.</h3><p>Clear permissions, approval points and exception handling are part of the workflow from day one.</p></div><Link className="studio-inline-link" href="/how-it-works">How we build <ArrowUpRight size={16}/></Link></div>
+        </div>
+      </section>
+      <section className="studio-section studio-final">
+        <div className="studio-shell studio-final-grid"><div><p className="studio-eyebrow"><span className="studio-red-dot"/>Start with a conversation</p><h2>What could your team do with more time?</h2></div><div><p>Tell us how your business works today. We'll identify where AI and automation may make a practical difference before you commit to a build.</p><StudioButton href="/automation-audit">Request an automation audit</StudioButton><p className="studio-footnote">No technical preparation or commitment needed.</p></div></div>
+      </section>
+    </main>
+    <SiteFooter />
+  </div>
+}
