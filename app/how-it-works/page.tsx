@@ -1,18 +1,18 @@
 import type { Metadata } from 'next'
 import SiteHeader from '../../components/SiteHeader'
 import SiteFooter from '../../components/SiteFooter'
-import { ProcessStrip, SectionHeading, StudioButton, StudioPageHero } from '../../components/StudioSections'
-export const metadata:Metadata={title:'How to implement AI without disrupting your business | Booth Marketing',description:'Start with a free audit, diagnose operational friction, prioritise one workflow, prototype, build and improve with Booth Marketing.',alternates:{canonical:'/how-it-works'}}
-const details=[
- ['Diagnose','Tell us where your team loses time, where enquiries wait and how the work currently moves. Map the tools, people and exceptions before discussing technology.'],
- ['Prioritise','Compare potential benefits with build complexity, running costs and risks. Establish a baseline for the workflow, such as time to handle an enquiry or follow-up completion.'],
- ['Prototype','Demonstrate the proposed process with test data and agreed success criteria. Identify what needs human review so you can see how the idea would work before a larger investment.'],
- ['Build','Connect the agreed systems, define permissions, test important paths, document the workflow and plan how the team will use it.'],
- ['Improve','Review the agreed measures against the baseline. Agree documented handover or ongoing support and improvement depending on the scope.'],
-]
+import { SectionHeading, StudioButton, StudioPageHero } from '../../components/StudioSections'
+import { ScanSearch, Braces, Rocket } from 'lucide-react'
+
+export const metadata:Metadata={title:'How AI automation works for your business | Booth Marketing',description:'A free audit, a focused workflow test and an agreed implementation. Understand the cost, scope and human controls before committing.',alternates:{canonical:'/how-it-works'}}
+const steps=[
+ {name:'Find the opportunity',icon:ScanSearch,description:'We map the work, people and software involved in your biggest bottleneck. We establish what it costs in time and effort, then compare possible solutions.'},
+ {name:'Test before you invest',icon:Braces,description:'If there is a worthwhile opportunity, we agree scope, costs and success measures. A focused prototype can demonstrate how a solution would work with sample data.'},
+ {name:'Build and hand over',icon:Rocket,description:'We implement the agreed workflow, test important paths, document ownership and agree how your team will use it. Ongoing monitoring and support can be scoped separately.'},
+] as const
 export default function ApproachPage(){return <div className="booth-public booth-studio"><SiteHeader/><main id="main-content">
- <StudioPageHero eyebrow="Our approach" title="You run the business. We'll help map the system." description="No technical specification required. Bring us one repeatable process that's taking too much time and we'll work out whether AI or simpler automation is worth exploring."><StudioButton href="/automation-audit">Start with a free audit</StudioButton></StudioPageHero>
- <section className="studio-section"><div className="studio-shell"><SectionHeading eyebrow="Our process" title="From operational problem to a tested workflow."/><ProcessStrip/><div className="studio-detail-grid mt-6">{details.map(([title,description])=><article className="studio-detail-card" key={title}><h3>{title}</h3><p>{description}</p></article>)}</div></div></section>
- <section className="studio-section"><div className="studio-shell"><SectionHeading eyebrow="Ownership" title="Know what you are investing in." description="Agree scope, pricing, running costs, responsibilities, system dependencies and success measures before paid implementation."/><div className="studio-detail-grid"><article className="studio-detail-card"><h3>Build &amp; handover</h3><p>We build, test and document the agreed automation, then hand it over with agreed responsibilities and dependencies.</p></article><article className="studio-detail-card"><h3>Build &amp; maintain</h3><p>Where ongoing ownership matters, agree the scope for support, monitoring and improvement separately.</p></article></div><div className="studio-actions"><StudioButton href="/faq" secondary>Read cost, risk and support FAQs</StudioButton></div></div></section>
- <section className="studio-section studio-final"><div className="studio-shell studio-final-grid"><h2>Start with one problem, not an entire business rebuild.</h2><div><p>Tell us how the work happens today. A focused first conversation can help you decide the right next step.</p><StudioButton href="/automation-audit">Request an automation audit</StudioButton></div></div></section>
+ <StudioPageHero eyebrow="How it works" title="A practical route from problem to solution." description="You don't need an AI strategy or a technical specification. Start with one process that is costing your team time."><StudioButton href="/automation-audit">Request a free audit</StudioButton></StudioPageHero>
+ <section className="studio-section"><div className="studio-shell"><div className="studio-lean-steps">{steps.map(({name,description,icon:Icon},i)=><article key={name} className="studio-detail-card lean-solution"><div className="studio-icon"><Icon size={22}/></div><p className="studio-eyebrow">0{i+1}</p><h3>{name}</h3><p>{description}</p></article>)}</div></div></section>
+ <section className="studio-section studio-light" id="about"><div className="studio-shell"><SectionHeading eyebrow="About Booth Marketing" title="Technology follows the business." description="Founder-led by Jamie Booth, Booth Marketing helps growing UK service businesses put practical automation into everyday operations. We focus on commercial value, human oversight and clear ownership — not AI for the sake of it." link={{href:'/faq',label:'Costs, risks & FAQs'}}/></div></section>
+ <section className="studio-section studio-final"><div className="studio-shell studio-final-grid"><h2>Let's look at the work you're doing today.</h2><div><p>Your first audit is free. Any further work is agreed and priced separately.</p><StudioButton href="/automation-audit">Request a free audit</StudioButton></div></div></section>
  </main><SiteFooter/></div>}

@@ -9,7 +9,9 @@ const configs=[
  {name:'unrelated preview',env:'preview',branch:'alpha',expected:'false'},
  {name:'design preview',env:'preview',branch:'redesign/booth-infrastructure',expected:'true'},
  {name:'buyer-focused preview',env:'preview',branch:'content/buyer-focused-messaging',expected:'true'},
- {name:'buyer-focused production',env:'production',branch:'content/buyer-focused-messaging',expected:'false'}
+ {name:'buyer-focused production',env:'production',branch:'content/buyer-focused-messaging',expected:'false'},
+ {name:'lean preview',env:'preview',branch:'content/streamlined-buyer-journey',expected:'true'},
+ {name:'lean production',env:'production',branch:'content/streamlined-buyer-journey',expected:'false'}
 ]
 for(const {name,env,branch,expected} of configs){
  process.env.VERCEL_ENV=env
@@ -20,7 +22,9 @@ for(const {name,env,branch,expected} of configs){
  if(expected==='false' && flag.enabled)assert.deepEqual(redirects,[],name+' must not redirect outside maintenance')
  else {
   assert.ok(redirects.some(rule=>rule.source==='/website-audit' && rule.destination==='/automation-audit'),name+' must preserve the legacy audit redirect')
-  assert.ok(!redirects.some(rule=>rule.source==='/work'),name+' concept portfolio must remain reachable')
+  assert.ok(redirects.some(rule=>rule.source==='/work/:path*' && rule.destination==='/what-we-automate'),name+' legacy design pages must redirect')
+  assert.ok(redirects.some(rule=>rule.source==='/prototypes' && rule.destination==='/#workflow-demo'),name+' demo should be consolidated on homepage')
+  assert.ok(redirects.some(rule=>rule.source==='/about' && rule.destination==='/how-it-works#about'),name+' about page should be consolidated into process')
  }
 }
 const middleware=read('middleware.ts')
@@ -30,12 +34,15 @@ assert.ok(middleware.includes("pathname.startsWith('/api/')"))
 assert.ok(middleware.includes("pathname.startsWith('/admin/')"))
 assert.ok(middleware.includes("'noindex, nofollow, noarchive'"))
 for(const p of ['app/automation-audit/page.tsx','app/book/page.tsx'])assert.ok(read(p).includes('if(preview)'),p+' must simulate submissions')
-for(const p of ['app/page.tsx','app/what-we-automate/page.tsx','app/prototypes/page.tsx','app/how-it-works/page.tsx','app/about/page.tsx','app/work/page.tsx','app/faq/page.tsx']){
+for(const p of ['app/page.tsx','app/what-we-automate/page.tsx','app/how-it-works/page.tsx','app/faq/page.tsx']){
  const s=read(p);assert.ok(s.includes('SiteHeader')&&s.includes('SiteFooter')&&s.includes('id="main-content"'),p+' must use shared navigation')
 }
 assert.ok(read('components/WorkflowDemo.tsx').includes('Simulation complete. No data sent.'))
-assert.ok(read('components/StudioSections.tsx').includes('independent concept'))
-const buyerFacing=['app/page.tsx','app/what-we-automate/page.tsx','app/prototypes/page.tsx','app/how-it-works/page.tsx','app/about/page.tsx','app/work/page.tsx','app/faq/page.tsx','components/BuyerStory.tsx','lib/buyer-messaging.ts','lib/public-company.ts']
+assert.ok(!/\/work|\/prototypes|\/about|\/book/.test(read('components/SiteHeader.tsx')+read('components/SiteFooter.tsx')), 'Navigation should not advertise retired or secondary pages')
+assert.ok(!/publicUrls\.(prototypes|work|about)/.test(read('app/sitemap.ts')), 'Sitemap should not list retired pages')
+assert.ok(read('app/page.tsx').includes('id="workflow-demo"'))
+assert.ok(!/buyerDay|15 hours|BuyerStory\/>/.test(read('app/page.tsx')+read('components/BuyerStory.tsx')), 'Remove illustrative day and calculation')
+const buyerFacing=['app/page.tsx','app/what-we-automate/page.tsx','app/how-it-works/page.tsx','app/faq/page.tsx','components/BuyerStory.tsx','lib/buyer-messaging.ts','lib/public-company.ts']
 for(const path of buyerFacing)assert.ok(!/fictional customer avatar|fictional business owner/i.test(read(path)),path+' must not publish a persona identity')
 assert.ok(read('lib/buyer-messaging.ts').includes('How much does this cost?'))
 assert.ok(read('lib/buyer-messaging.ts').includes('What happens if the AI gets something wrong?'))
