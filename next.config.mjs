@@ -1,23 +1,26 @@
 import { createRequire } from 'node:module'
 const maintenance = createRequire(import.meta.url)('./lib/maintenance-config.json')
+// Only the explicitly named Vercel preview branch (or a local development run) may show the design.
+// No production environment can be opened by this setting.
+const designPreview = process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_GIT_COMMIT_REF === 'redesign/booth-infrastructure'
+const localPreview = process.env.NODE_ENV === 'development' && process.env.BOOTH_LOCAL_DESIGN_PREVIEW === 'true'
 
 /** @type {import('next').NextConfig} */
 const nextConfig={
   poweredByHeader:false,
+  env:{ NEXT_PUBLIC_BOOTH_PREVIEW: (designPreview || localPreview) ? 'true' : 'false' },
   images:{
     unoptimized:true
   },
   async redirects(){
     // Redirects run before middleware. Pause them so every URL is gated.
-    if (maintenance.enabled) return []
+    if (maintenance.enabled && !designPreview && !localPreview) return []
     return [
       {source:'/websites',destination:'/what-we-automate',permanent:true},
       {source:'/website-audit',destination:'/automation-audit',permanent:true},
       {source:'/automation',destination:'/what-we-automate',permanent:true},
-      {source:'/work',destination:'/prototypes',permanent:true},
-      {source:'/work/northstead-commercial-risk',destination:'/prototypes',permanent:true},
-      {source:'/work/purple-door-leeds',destination:'/prototypes',permanent:true},
-      {source:'/work/graft-haus-gym',destination:'/prototypes',permanent:true},
+      {source:'/automation-landing',destination:'/',permanent:true},
+      {source:'/v2',destination:'/',permanent:true},
     ]
   },
   async headers(){

@@ -10,7 +10,8 @@
     "webmcp:check": "node scripts/webmcp-contract.mjs",
     "indexing:contract": "node scripts/indexing-contract.mjs",
     "indexing:check": "node scripts/check-indexing.mjs",
-    "maintenance:check": "node --experimental-strip-types scripts/maintenance-check.mjs"
+    "maintenance:check": "node --experimental-strip-types scripts/maintenance-check.mjs",
+    "redesign:check": "node scripts/redesign-check.mjs"
   },
   "dependencies": {
     "@react-three/drei": "10.7.8",

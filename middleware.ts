@@ -30,8 +30,25 @@ async function validSession(token: string | undefined, secret: string | undefine
 export async function middleware(request: NextRequest) {
   const { pathname, hostname } = request.nextUrl
 
-  // Gate every request before page rendering, authentication, or API handlers.
-  if (maintenance.enabled) {
+  const previewEnabled = process.env.NEXT_PUBLIC_BOOTH_PREVIEW === 'true'
+  const host = hostname.toLowerCase()
+  const previewHost = host.endsWith('.vercel.app') || (process.env.NODE_ENV === 'development' && (host === 'localhost' || host === '127.0.0.1'))
+  if (previewEnabled && previewHost) {
+    const headers = { 'X-Robots-Tag': 'noindex, nofollow, noarchive', 'Cache-Control': 'no-store' }
+    // The design preview must never reach production-backed application APIs or admin routes.
+    if (pathname === '/api' || pathname.startsWith('/api/') || pathname === '/admin' || pathname.startsWith('/admin/') || !['GET','HEAD'].includes(request.method)) {
+      return NextResponse.json({ error: 'Not available in the design preview. No data was submitted.' }, { status: 403, headers })
+    }
+    const publicPages = new Set(['/', '/what-we-automate', '/prototypes', '/how-it-works', '/about', '/work', '/work/northstead-commercial-risk', '/work/graft-haus-gym', '/work/purple-door-leeds', '/automation-audit', '/book', '/faq', '/privacy', '/terms', '/robots.txt', '/sitemap.xml', '/booth-marketing-logo.png'])
+    const publicAsset = pathname.startsWith('/_next/static/') || ['/work/northstead.png','/work/graft-haus.png','/work/purple-door.png'].includes(pathname)
+    if (!publicPages.has(pathname) && !publicAsset) return new NextResponse('Not available in the design preview.', { status: 404, headers })
+    const response = NextResponse.next()
+    Object.entries(headers).forEach(([key,value]) => response.headers.set(key,value))
+    return response
+  }
+
+  // Gate maintenance requests and keep a design preview closed on non-preview hosts.
+  if (maintenance.enabled || previewEnabled) {
     const response = maintenanceResponse(request.method, pathname)
     return response ?? NextResponse.next()
   }
