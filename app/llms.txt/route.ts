@@ -18,10 +18,10 @@ export function GET(request: Request) {
     '## Authoritative URLs',
     `- Homepage: ${publicUrls.home}`,
     `- What we automate: ${publicUrls.whatWeAutomate}`,
-    `- Automation examples: ${publicUrls.prototypes}`,
+    `- Interactive workflow example: ${publicUrls.prototypes}`,
     `- Automation audit: ${publicUrls.automationAudit}`,
     `- How it works: ${publicUrls.howItWorks}`,
-    `- About: ${publicUrls.about}`,
+    
     `- Frequently asked questions: ${publicUrls.faq}`,
     `- Agent information: ${publicUrls.agentInfo}`,
     `- Machine-readable company data: ${publicUrls.companyApi}`,

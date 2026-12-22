@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
 import BoothLogo from './BoothLogo'
 
-const links=[['Solutions','/what-we-automate'],['See it in action','/prototypes'],['How it works','/how-it-works'],['FAQs','/faq'],['About','/about']] as const
+const links=[['Solutions','/what-we-automate'],['How it works','/how-it-works'],['FAQs','/faq']] as const
 export default function SiteHeader() {
   const path=usePathname()
   const [open,setOpen]=useState(false)

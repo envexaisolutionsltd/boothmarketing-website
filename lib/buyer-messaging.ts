@@ -1,38 +1,27 @@
-// Common illustrative workflows and objections for growing service businesses.
-export const buyerDay = [
-    {time:'08:30',problem:'New enquiries scattered across an inbox',impact:'A team member must read, qualify and assign each request before work can start.',solution:'An AI-assisted workflow extracts the relevant details and prepares a routed CRM record for review.'},
-    {time:'11:15',problem:'A promising quote needs a follow-up',impact:'The next step depends on a busy colleague remembering to chase it.',solution:'A rule-based reminder identifies the outstanding quote; AI can draft a contextual follow-up for the account owner.'},
-    {time:'14:00',problem:'The same information is entered twice',impact:'Staff copy documents and customer details between systems, increasing avoidable handling.',solution:'An integration moves validated information between tools; AI extracts fields from variable documents when useful.'},
-    {time:'17:30',problem:'Everything still needs your approval',impact:'You are chasing answers instead of planning the next stage of growth.',solution:'A consolidated activity summary highlights exceptions that actually need your judgement.'},
-  ] as const
-
+// Practical buyer objections; no invented customer identity.
 export const objectionGroups = [
-  {title:'Is AI actually right for my business?',questions:[
-    {q:'I can see the hype around AI, but why do I actually need it?',a:'You do not need AI for its own sake. If increasing workload means more manual sorting, copying, chasing and searching, AI can help interpret variable information while ordinary automation handles predictable steps. We start by identifying a real bottleneck and checking whether the improvement is worth the cost.'},
-    {q:'We already have a CRM and a good team. Why change anything?',a:'Keep the tools and people that work. The problem is often the work between them: checking the inbox, updating records, chasing quotes or copying details. We look for opportunities to connect what you already use rather than replace everything.'},
-    {q:'Could I just hire another person instead?',a:'Sometimes hiring is the right answer. We compare the type of work, volume and cost of handling it. A person may be best for relationships and complex judgement; a repeatable workflow may be better for routine preparation and routing. We do not assume automation replaces the need for staff.'},
-    {q:'Is an established small business too small for AI?',a:'Not necessarily. What matters is the amount of repetitive work, the value of a faster or more reliable process, and the complexity of implementation. If the likely benefit does not justify the investment, we will recommend starting elsewhere.'},
-    {q:'We already use ChatGPT. Is that enough?',a:'It can be useful for individual tasks. A connected workflow solves a different problem: it can receive approved inputs, apply agreed rules, prepare a response or record and hand it to the right person. The aim is a repeatable process rather than asking everyone to remember and copy the same prompts.'},
-  ]},
-  {title:'Value, pricing and time',questions:[
-    {q:'How much does this cost?',a:'There is no single price because workflows have different complexity, integrations and support needs. The initial automation audit is free and does not commit you to a project. If a build makes sense, scope, costs, expected running costs and responsibilities are agreed before paid work starts.'},
-    {q:'How do I know the investment will be worth it?',a:'We establish a baseline such as handling time, enquiry response time, follow-up completion or errors. Then we compare a test workflow with that baseline, account for software and maintenance costs and agree which indicators matter before deciding whether to proceed. Savings and revenue are not guaranteed.'},
-    {q:'How long will implementation take?',a:'It depends on the workflow, number of systems, data access, testing and the level of oversight required. We agree an appropriate scope and timetable after discovery. Starting with one well-defined process can make testing and adoption more manageable.'},
-    {q:'What if I am too busy to manage another project?',a:'You do not need to design the system yourself. We need a focused conversation about how the work happens and access to relevant people and test information at agreed points. Scope includes who is responsible for decisions, approvals and handover.'},
-  ]},
-  {title:'Reliability, people and data',questions:[
-    {q:'What happens if the AI gets something wrong?',a:'AI can produce incorrect or incomplete outputs. We use agreed inputs, validation, approval points and escalation appropriate to the task. Important decisions can be held for human review, and the workflow should have a defined way to handle failures and uncertainty.'},
-    {q:'Will this replace my team or damage customer relationships?',a:'The aim is to reduce unnecessary handling, not remove the relationships your business depends on. People can retain ownership of customer conversations, approvals and sensitive decisions. We agree what the system may do and what it must pass to a person.'},
-    {q:'Do you have to access sensitive business or customer data?',a:'A proposed workflow is scoped around the minimum information and permissions it needs. We discuss what is processed, where it is stored, which providers are involved and who can access it before implementation. Sensitive information and retention requirements need to be assessed for the specific project; no blanket compliance or security guarantee is implied.'},
-    {q:'What if our current process is messy or undocumented?',a:'That is often the right starting point. We map how work really moves, identify exceptions and remove unnecessary steps where possible. Automating a broken process can amplify the problem, so we decide what should be changed before adding technology.'},
-    {q:'Will I become dependent on Booth Marketing or a single AI provider?',a:'The scope should clarify ownership of workflows, documentation, accounts, provider dependencies and ongoing responsibilities. We offer documented handover or appropriately scoped ongoing support. Portability depends on the systems selected and is discussed before building.'},
-    {q:'What happens if the system stops working?',a:'We agree important failure paths, monitoring and escalation during design. Ongoing maintenance and support can be scoped separately; a handover should make the team aware of dependencies, recovery steps and who owns them.'},
-  ]},
-  {title:'Starting with Booth Marketing',questions:[
-    {q:'Do I need to be technical or know what to automate?',a:'No. Tell us what happens when an enquiry, customer request or other repeatable task comes in, who touches it and where it gets stuck. We translate that into potential workflow improvements and decide which, if any, are worth testing.'},
-    {q:'What happens during the free automation audit?',a:'We discuss the current process, the tools and people involved, and where time or opportunities are being lost. It is an initial assessment to identify constraints and options, not a promise of savings, full technical specification or free implementation.'},
-    {q:'Will I be pressured into signing a contract?',a:'No. Requesting an audit is a first conversation and does not commit either party to paid work. If there is a useful opportunity, we can agree a separate next step and its scope.'},
-    {q:'Can we start with just one workflow?',a:'Yes. A focused workflow can be a sensible way to learn what works without attempting to rebuild an entire business. We prioritise changes with a clear business reason and test before wider adoption.'},
-    {q:'Are the demonstrations actual client case studies?',a:'No. The workflow demonstrations use simulated data, and the design portfolio contains independent concepts. None represent verified client performance or guaranteed results.'},
-  ]},
+ {title:'Is AI right for my business?',questions:[
+  {q:'Why do I actually need AI?',a:'You may not. AI is useful when repetitive work requires reading, sorting, searching or drafting. Rules handle predictable steps. We find the bottleneck first and assess whether either approach is worth the cost.'},
+  {q:'We already have a CRM. Do we need to replace it?',a:'Not necessarily. The opportunity is often connecting your existing tools and removing manual handoffs, rather than replacing working systems.'},
+  {q:'We already use ChatGPT. Is that enough?',a:'ChatGPT can help individuals. Connected workflows can receive approved information, apply rules and prepare work for the right person without staff copying prompts or transferring data manually.'},
+  {q:'Is my business too small for AI?',a:'The important factors are workload, the value of improving a process and implementation cost. If the likely benefit is too small, we will recommend starting elsewhere.'},
+ ]},
+ {title:'Costs and implementation',questions:[
+  {q:'How much does this cost?',a:'The initial audit is free. A build is priced according to workflow complexity, integrations and support needs. Scope, costs and expected running costs are agreed before paid work starts.'},
+  {q:'How do I know the investment will be worth it?',a:'We establish a baseline such as handling time or follow-up completion, then compare the proposed workflow against it, taking software and maintenance costs into account. Savings and revenue are not guaranteed.'},
+  {q:'How long will implementation take?',a:'This depends on the workflow, existing systems, data access and testing needs. We agree a timetable after discovery. Starting with one process can make implementation more manageable.'},
+  {q:'Could I just hire another person instead?',a:'Sometimes hiring is the right answer. We compare the work and the costs. People are best suited to relationships and complex decisions; repeatable preparation and routing may be suitable for automation.'},
+ ]},
+ {title:'People, reliability and data',questions:[
+  {q:'What happens if the AI gets something wrong?',a:'AI can produce incorrect outputs. We agree validation, escalation and human approval points. Uncertain or important decisions can be held for a person to review.'},
+  {q:'Will this replace my team or damage customer relationships?',a:'The aim is to reduce routine handling, not replace the relationships your business depends on. Your team retains ownership of important decisions and customer conversations.'},
+  {q:'How is sensitive business and customer data handled?',a:'We scope the minimum information and permissions needed, and discuss processing, storage, providers and access before implementation. Security, retention and data protection requirements are assessed for each project.'},
+  {q:'Will I be tied to Booth Marketing or one AI provider?',a:'We agree ownership of workflows, accounts, documentation and dependencies before building. Handover or ongoing support can be scoped separately; portability depends on the selected systems.'},
+  {q:'What if a workflow stops working?',a:'We agree failure paths, monitoring and escalation appropriate to the workflow. Ongoing support can be scoped separately, with clear recovery steps and ownership.'},
+ ]},
+ {title:'Getting started',questions:[
+  {q:'Do I need to be technical or know what to automate?',a:'No. Bring one problem, even if the process is messy or undocumented. We map how work happens, identify exceptions and decide what should change before introducing automation.'},
+  {q:'What happens during the free audit?',a:'We discuss your current workflow, tools and people, where work gets stuck and what an improvement could be worth. It is an initial assessment, with no commitment to paid work.'},
+  {q:'What if I am too busy for another project?',a:'We need a focused conversation and input from relevant staff at agreed points, not a technical specification written by you. Starting with one well-defined workflow makes testing and adoption more manageable.'},
+ ]},
 ] as const

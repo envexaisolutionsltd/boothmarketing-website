@@ -32,8 +32,8 @@ export const boothMarketingPublic = {
   ],
   callsToAction: [
     { name: 'Find an Automation Opportunity', path: '/automation-audit', description: 'Describe the operational friction in your business so Booth can identify where automation may be worth exploring.' },
-    { name: 'See a Working Prototype', path: '/prototypes', description: 'Explore demonstration systems that show how practical AI automation can work inside common business processes.' },
+    { name: 'Try an Illustrative Workflow', path: '/#workflow-demo', description: 'Try an interactive simulation using sample data to see how a workflow could prepare work for a person.' },
   ],
-  engagementNote: 'The initial automation audit is free and does not commit either party to paid work. Any implementation is scoped and priced separately. We compare the proposed benefit with complexity, costs, risk and human review requirements. Booth Marketing does not publish fabricated results, guarantees, client claims or fixed delivery commitments.',
+  engagementNote: 'The initial audit is free. Any implementation is scoped and priced separately, taking into account expected value, running costs, complexity and human review. Workflow examples are simulations, not client results.',
 } as const
 export type BoothMarketingPublic = typeof boothMarketingPublic

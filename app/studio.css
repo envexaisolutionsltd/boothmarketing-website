@@ -159,3 +159,25 @@
 @media(max-width:959px){.buyer-story-grid{grid-template-columns:1fr;gap:15px}.buyer-reason-grid{grid-template-columns:1fr 1fr}.buyer-faq-groups{gap:20px}.studio-nav{gap:18px}}
 @media(max-width:600px){.buyer-story-grid,.buyer-reason-grid,.buyer-faq-groups,.buyer-cost-note{grid-template-columns:1fr;gap:12px}.buyer-profile,.buyer-day{padding:20px}.buyer-day-row{grid-template-columns:1fr;gap:7px;padding:15px 0}.buyer-time{padding-top:0}.buyer-story-bottom{display:block;padding-top:17px}.buyer-story-bottom .studio-inline-link{margin-top:10px}.buyer-faq-group>h3{margin-top:14px}.buyer-faq summary{font-size:14px;padding:14px;min-height:54px}.buyer-faq>p{font-size:14px;padding:14px}.buyer-cost-note{padding:19px}}
 @media(prefers-reduced-motion:reduce){.buyer-faq-plus{transition:none}}
+
+/* Lean buyer journey */
+.studio-demo-anchor{min-width:0;scroll-margin-top:100px}
+.studio-lean-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.studio-lean-steps .studio-detail-card>h3{margin-top:12px}
+.studio-lean-steps .studio-detail-card>.studio-eyebrow{color:#ea939d;font-size:12px}
+.buyer-light-cards .buyer-reason>div{border-top-color:#d4c9bf}
+.buyer-light-cards .buyer-reason>div svg{color:#923343}
+.buyer-light-cards .buyer-reason>div p{color:#3a312b}
+.lean-solution{scroll-margin-top:100px;padding:clamp(20px,3vw,34px)}
+.lean-solution h2{font-size:clamp(1.3rem,2.8vw,1.9rem);letter-spacing:-.04em;line-height:1.15;font-weight:600;margin:16px 0 10px}
+.lean-solution .studio-icon{margin-bottom:15px}
+.lean-human-control{display:flex;align-items:flex-start;gap:10px;border-top:1px solid #453639;padding-top:18px;margin-top:20px!important}
+.lean-human-control svg{color:#ef8891;flex:none;margin-top:3px}
+.lean-demo-link{font-size:14px;color:var(--studio-muted);margin-top:20px;line-height:1.6}
+.lean-demo-link a{color:var(--studio-white);text-decoration:underline;text-underline-offset:4px}
+.studio-lean-footer{padding-block:30px;display:flex;justify-content:space-between;align-items:center;gap:24px}
+.studio-lean-footer-links{display:flex;align-items:center;gap:14px 22px;flex-wrap:wrap;color:var(--studio-muted);font-size:13px}
+.studio-lean-footer-links a{padding-block:8px}
+.studio-lean-footer-links a:hover{color:var(--studio-white)}
+#about{scroll-margin-top:90px}
+@media(max-width:700px){.studio-lean-steps,.buyer-reason-grid{grid-template-columns:1fr}.studio-lean-footer{display:block}.studio-lean-footer-links{margin-top:16px;gap:6px 16px}}
