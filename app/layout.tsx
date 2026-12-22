@@ -5,11 +5,11 @@ import WebMCPTools from '@/components/WebMCPTools'
 import { boothMarketingPublic } from '@/lib/public-company'
 
 const SITE_URL = 'https://www.boothmarketing.co.uk'
-const TITLE = 'AI Automation & Business Systems | Booth Marketing'
-const DESCRIPTION = 'Booth Marketing designs practical AI agents, connected workflows and business systems around the way your team works.'
+const TITLE = 'AI Automation for Growing UK Service Businesses | Booth Marketing'
+const DESCRIPTION = 'AI automation and connected workflows for UK service business owners dealing with manual admin, missed follow-ups and disconnected systems.'
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL), robots: process.env.NEXT_PUBLIC_BOOTH_PREVIEW === 'true' ? { index: false, follow: false } : undefined, title: TITLE, description: DESCRIPTION, alternates: { canonical: '/' },
+  metadataBase: new URL(SITE_URL), robots: process.env.NEXT_PUBLIC_BOOTH_PREVIEW === 'true' ? { index: false, follow: false } : undefined, title: TITLE, description: DESCRIPTION, 
   openGraph: { title: TITLE, description: DESCRIPTION, url: SITE_URL, siteName: 'Booth Marketing', type: 'website', images: [{ url: '/booth-marketing-logo.png', alt: 'Booth Marketing' }] },
   twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: ['/booth-marketing-logo.png'] },
   icons: { icon: '/booth-marketing-logo.png', shortcut: '/booth-marketing-logo.png', apple: '/booth-marketing-logo.png' },

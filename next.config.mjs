@@ -2,7 +2,7 @@ import { createRequire } from 'node:module'
 const maintenance = createRequire(import.meta.url)('./lib/maintenance-config.json')
 // Only the explicitly named Vercel preview branch (or a local development run) may show the design.
 // No production environment can be opened by this setting.
-const designPreview = process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_GIT_COMMIT_REF === 'redesign/booth-infrastructure'
+const designPreview = process.env.VERCEL_ENV === 'preview' && ['redesign/booth-infrastructure','content/buyer-focused-messaging'].includes(process.env.VERCEL_GIT_COMMIT_REF ?? '')
 const localPreview = process.env.NODE_ENV === 'development' && process.env.BOOTH_LOCAL_DESIGN_PREVIEW === 'true'
 
 /** @type {import('next').NextConfig} */

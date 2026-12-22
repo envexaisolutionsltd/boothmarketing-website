@@ -7,7 +7,9 @@ const configs=[
  {name:'production',env:'production',branch:'main',expected:'false'},
  {name:'production on candidate branch',env:'production',branch:'redesign/booth-infrastructure',expected:'false'},
  {name:'unrelated preview',env:'preview',branch:'alpha',expected:'false'},
- {name:'design preview',env:'preview',branch:'redesign/booth-infrastructure',expected:'true'}
+ {name:'design preview',env:'preview',branch:'redesign/booth-infrastructure',expected:'true'},
+ {name:'buyer-focused preview',env:'preview',branch:'content/buyer-focused-messaging',expected:'true'},
+ {name:'buyer-focused production',env:'production',branch:'content/buyer-focused-messaging',expected:'false'}
 ]
 for(const {name,env,branch,expected} of configs){
  process.env.VERCEL_ENV=env
@@ -28,9 +30,13 @@ assert.ok(middleware.includes("pathname.startsWith('/api/')"))
 assert.ok(middleware.includes("pathname.startsWith('/admin/')"))
 assert.ok(middleware.includes("'noindex, nofollow, noarchive'"))
 for(const p of ['app/automation-audit/page.tsx','app/book/page.tsx'])assert.ok(read(p).includes('if(preview)'),p+' must simulate submissions')
-for(const p of ['app/page.tsx','app/what-we-automate/page.tsx','app/prototypes/page.tsx','app/how-it-works/page.tsx','app/about/page.tsx','app/work/page.tsx']){
+for(const p of ['app/page.tsx','app/what-we-automate/page.tsx','app/prototypes/page.tsx','app/how-it-works/page.tsx','app/about/page.tsx','app/work/page.tsx','app/faq/page.tsx']){
  const s=read(p);assert.ok(s.includes('SiteHeader')&&s.includes('SiteFooter')&&s.includes('id="main-content"'),p+' must use shared navigation')
 }
 assert.ok(read('components/WorkflowDemo.tsx').includes('Simulation complete. No data sent.'))
 assert.ok(read('components/StudioSections.tsx').includes('independent concept'))
+const buyerFacing=['app/page.tsx','app/what-we-automate/page.tsx','app/prototypes/page.tsx','app/how-it-works/page.tsx','app/about/page.tsx','app/work/page.tsx','app/faq/page.tsx','components/BuyerStory.tsx','lib/buyer-messaging.ts','lib/public-company.ts']
+for(const path of buyerFacing)assert.ok(!/fictional customer avatar|fictional business owner/i.test(read(path)),path+' must not publish a persona identity')
+assert.ok(read('lib/buyer-messaging.ts').includes('How much does this cost?'))
+assert.ok(read('lib/buyer-messaging.ts').includes('What happens if the AI gets something wrong?'))
 console.log('Redesign checks passed: production gate, preview isolation, shared navigation and demo contracts.')

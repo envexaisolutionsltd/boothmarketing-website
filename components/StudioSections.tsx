@@ -10,10 +10,10 @@ export function SectionHeading({eyebrow,title,description,link}:{eyebrow:string;
   return <div className="studio-section-heading"><div><p className="studio-eyebrow"><span className="studio-red-dot"/>{eyebrow}</p><h2>{title}</h2>{description && <p className="studio-section-description">{description}</p>}</div>{link && <Link className="studio-inline-link" href={link.href}>{link.label}<ArrowUpRight size={17}/></Link>}</div>
 }
 export const capabilities = [
- { title:'AI agents', icon:Bot, text:'Give routine enquiries and repeatable knowledge tasks a useful first response, with escalation when judgement matters.', examples:['Intelligent enquiry triage','Internal knowledge assistants','Drafting and classification'], visual:'agent' },
- { title:'Workflow automation', icon:Workflow, text:'Connect the apps your team already uses so information moves between tools without repetitive manual handoffs.', examples:['Document and inbox processing','Data synchronisation','Approvals and notifications'], visual:'workflow' },
- { title:'Lead & sales systems', icon:Target, text:'Make incoming opportunities easier to qualify, route and follow up, without losing the human relationship.', examples:['Enquiry capture and qualification','CRM updates and routing','Follow-up reminders'], visual:'sales' },
- { title:'Connected infrastructure', icon:Layers3, text:'Bring scattered processes together with integrations, operational reporting and a workflow built around the business.', examples:['Custom workflow integrations','Business dashboards and alerts','Maintainable, documented systems'], visual:'infrastructure' },
+ { title:'AI agents', icon:Bot, text:'Stop answering the same routine questions and manually sorting every enquiry. AI can prepare a useful first response using approved information, escalating when judgement matters.', examples:['Intelligent enquiry triage','Internal knowledge assistants','Drafting and classification'], visual:'agent' },
+ { title:'Workflow automation', icon:Workflow, text:'Stop paying people to copy information between tools. Connect approved systems, validate incoming documents and route routine work without repeated handoffs.', examples:['Document and inbox processing','Data synchronisation','Approvals and notifications'], visual:'workflow' },
+ { title:'Lead & sales systems', icon:Target, text:'Stop letting promising quotes wait until tomorrow. Make every new enquiry visible, assigned and ready for relevant follow-up without losing the relationship.', examples:['Enquiry capture and qualification','CRM updates and routing','Follow-up reminders'], visual:'sales' },
+ { title:'Connected infrastructure', icon:Layers3, text:'Stop being the only person who knows what is happening. Connect information, surface exceptions and give your team a clearer view of the work.', examples:['Custom workflow integrations','Business dashboards and alerts','Maintainable, documented systems'], visual:'infrastructure' },
 ] as const
 export function CapabilityCards({detailed=false}:{detailed?:boolean}) {
   return <div className="studio-capability-grid">{capabilities.map(({title,icon:Icon,text,examples,visual})=><article className="studio-capability" key={title} id={visual}>
@@ -31,11 +31,11 @@ export function ProjectCards() {
   return <div className="studio-project-grid">{projects.map(project=><Link key={project.name} href={project.href} className="studio-project"><div className="studio-project-image"><Image src={project.image} alt={`${project.name} independent website concept`} fill sizes="(max-width: 700px) 90vw, (max-width: 960px) 45vw, 30vw" className="object-cover object-top"/></div><div className="studio-project-body"><p>{project.category}</p><h3>{project.name}<ArrowUpRight size={18}/></h3></div></Link>)}</div>
 }
 export const processSteps=[
- {title:'Diagnose',text:'Map the work and identify friction.',icon:ScanSearch},
- {title:'Prioritise',text:'Find opportunities worth solving.',icon:ListChecks},
- {title:'Prototype',text:'Demonstrate the proposed system.',icon:Braces},
- {title:'Build',text:'Implement, test and document.',icon:Rocket},
- {title:'Improve',text:'Handover or ongoing support.',icon:Settings2},
+ {title:'Diagnose',text:'Find where time and opportunities are being lost.',icon:ScanSearch},
+ {title:'Prioritise',text:'Compare likely value, cost and complexity.',icon:ListChecks},
+ {title:'Prototype',text:'Test a proposed workflow with sample data.',icon:Braces},
+ {title:'Build',text:'Connect tools, agree controls and document.',icon:Rocket},
+ {title:'Improve',text:'Agree handover or ongoing support.',icon:Settings2},
 ] as const
 export function ProcessStrip() {
   return <ol className="studio-process-grid">{processSteps.map(({title,text,icon:Icon},i)=><li key={title}><div className="studio-step-top"><Icon size={22} strokeWidth={1.6}/><span>{String(i+1).padStart(2,'0')}</span></div><h3>{title}</h3><p>{text}</p></li>)}</ol>

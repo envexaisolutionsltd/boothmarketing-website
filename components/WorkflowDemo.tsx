@@ -3,9 +3,9 @@ import { useState } from 'react'
 import { ArrowDown, ArrowRight, Check, CircleDot, Clock3, Database, FileText, Inbox, MessageSquare, ShieldCheck, Sparkles, Workflow } from 'lucide-react'
 
 const scenarios = [
- {label:'Lead handling',type:'New enquiry',incoming:'New website enquiry',incomingDetail:'Name, company and message received',action:'Qualify & route',actionDetail:'AI assesses fit using agreed rules',destination:'CRM record prepared',destinationDetail:'Assign owner and prepare follow-up',review:'Salesperson reviews before sending',icon:Inbox},
+ {label:'Lead handling',type:'New enquiry',incoming:'New customer enquiry',incomingDetail:'Name, company and message received',action:'Qualify & route',actionDetail:'AI reads the request against agreed criteria',destination:'CRM record prepared',destinationDetail:'Prepare owner, next action and follow-up',review:'Account owner reviews before sending',icon:Inbox},
  {label:'Documents',type:'Document received',incoming:'Supplier invoice received',incomingDetail:'Document added to the approved queue',action:'Extract & validate',actionDetail:'Extract key fields and check completeness',destination:'Approval queue updated',destinationDetail:'Prepare validated information for finance',review:'Finance approves before processing',icon:FileText},
- {label:'Customer support',type:'Support request',incoming:'Customer question received',incomingDetail:'Question arrives in the shared inbox',action:'Find & draft',actionDetail:'Search approved knowledge and draft reply',destination:'Reply ready for review',destinationDetail:'Escalate uncertain requests to the team',review:'Team reviews sensitive or uncertain replies',icon:MessageSquare},
+ {label:'Customer support',type:'Support request',incoming:'Customer question received',incomingDetail:'Routine question arrives in the shared inbox',action:'Find & draft',actionDetail:'Search approved knowledge and draft reply',destination:'Reply ready for review',destinationDetail:'Escalate uncertain requests to the team',review:'Team reviews sensitive or uncertain replies',icon:MessageSquare},
 ] as const
 
 export default function WorkflowDemo() {
