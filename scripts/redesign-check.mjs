@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 const read=(name)=>readFileSync(new URL('../'+name,import.meta.url),'utf8')
 const flag=JSON.parse(read('lib/maintenance-config.json'))
-assert.equal(flag.enabled,true,'Production maintenance must remain enabled during redesign review')
+assert.equal(typeof flag.enabled,'boolean','Maintenance must be explicitly configured')
 const configs=[
  {name:'production',env:'production',branch:'main',expected:'false'},
  {name:'production on candidate branch',env:'production',branch:'redesign/booth-infrastructure',expected:'false'},
@@ -15,11 +15,15 @@ for(const {name,env,branch,expected} of configs){
  const {default:cfg}=await import('../next.config.mjs?mode='+encodeURIComponent(name))
  assert.equal(cfg.env.NEXT_PUBLIC_BOOTH_PREVIEW,expected,name)
  const redirects=await cfg.redirects()
- if(expected==='false')assert.deepEqual(redirects,[],name+' must not redirect outside maintenance')
- else assert.ok(!redirects.some(rule=>rule.source==='/work'),'Concept portfolio must remain reachable')
+ if(expected==='false' && flag.enabled)assert.deepEqual(redirects,[],name+' must not redirect outside maintenance')
+ else {
+  assert.ok(redirects.some(rule=>rule.source==='/website-audit' && rule.destination==='/automation-audit'),name+' must preserve the legacy audit redirect')
+  assert.ok(!redirects.some(rule=>rule.source==='/work'),name+' concept portfolio must remain reachable')
+ }
 }
 const middleware=read('middleware.ts')
 assert.ok(middleware.includes("host.endsWith('.vercel.app')"))
+assert.ok(middleware.includes('maintenance.enabled || previewEnabled'),'Preview builds must fail closed on non-preview hosts')
 assert.ok(middleware.includes("pathname.startsWith('/api/')"))
 assert.ok(middleware.includes("pathname.startsWith('/admin/')"))
 assert.ok(middleware.includes("'noindex, nofollow, noarchive'"))

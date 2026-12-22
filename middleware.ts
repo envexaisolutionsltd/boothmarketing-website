@@ -47,8 +47,8 @@ export async function middleware(request: NextRequest) {
     return response
   }
 
-  // Gate every production request before rendering, authentication, or API handlers.
-  if (maintenance.enabled) {
+  // Gate maintenance requests and keep a design preview closed on non-preview hosts.
+  if (maintenance.enabled || previewEnabled) {
     const response = maintenanceResponse(request.method, pathname)
     return response ?? NextResponse.next()
   }
