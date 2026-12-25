@@ -1,7 +1,7 @@
 export const boothMarketingPublic = {
   companyName: 'Booth Marketing',
   domain: 'https://www.boothmarketing.co.uk',
-  positioning: 'Practical AI automation for qualified enquiries, follow-up and connected business workflows.',
+  positioning: 'Practical AI automation for established B2B businesses facing repetitive administration, slow enquiries and disconnected workflows.',
   buyingJourney: ['Business friction', 'Diagnosis', 'Prioritisation', 'Prototype', 'Implementation'],
   whatWeDo: 'Booth Marketing finds repetitive work, bottlenecks and missed opportunities inside established businesses, then builds practical AI automation systems around the processes worth improving.',
   primaryServices: [
@@ -13,7 +13,7 @@ export const boothMarketingPublic = {
     { name: 'Build & Bounce', description: 'Build, test and document the agreed automation before handing it over to the business.' },
     { name: 'Build & Maintain', description: 'Ongoing support, monitoring and improvement for implemented automation systems where appropriate.' },
   ],
-  idealCustomer: 'An established B2B business whose owners, sales leads or operations teams want to improve prospecting, enquiry handling, follow-up or internal handovers.',
+  idealCustomer: 'An established B2B services business whose owner or managing director wants to reduce repeated administration, improve enquiry handling and clarify handovers.',
   problemsSolved: [
     'Repetitive manual work consuming staff time',
     'Slow lead and customer enquiry handling',

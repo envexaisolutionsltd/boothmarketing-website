@@ -1,11 +1,10 @@
 import EditorialPage from '../../components/EditorialPage'
-
-const entries = [
-  { title: 'Business context first', description: 'We start with how established B2B businesses attract and handle interest, and where work gets stuck.' },
-  { title: 'Practical implementation', description: 'We connect the diagnosis to a tangible prototype and an agreed delivery scope.' },
-  { title: 'People in control', description: 'We define approvals, access and exception handling with the team responsible for the process.' },
-  { title: 'Founder-led delivery', description: 'Booth Marketing is founder-led by Jamie Booth. The same process connects the initial diagnosis with implementation decisions.' },
-]
+export const metadata = { title: 'About Booth Marketing', alternates: { canonical: '/about' } }
 export default function About() {
-  return <EditorialPage label="About Booth Marketing" title="Automation built around real business decisions." intro="We help established businesses explore and implement practical AI workflows for acquisition, follow-up and everyday operations." sectionLabel="Our approach" sectionTitle="What guides the work." entries={entries} />
+  return <EditorialPage label="About Booth" title="Practical automation, built around your business." intro="Booth Marketing helps established B2B businesses understand and improve the repetitive work around enquiries, follow-up and operations." sectionLabel="Our approach" sectionTitle="What guides the work." entries={[
+    { title: 'Understand the operation', description: 'Start with the people, process and tools already in place.' },
+    { title: 'Build selectively', description: 'Prioritise opportunities by usefulness, effort and risk.' },
+    { title: 'Keep people in control', description: 'Agree approvals, permissions and exception handling with your team.' },
+    { title: 'Founder-led', description: 'Booth Marketing is led by Jamie Booth, connecting initial discovery with delivery decisions.' },
+  ]} />
 }

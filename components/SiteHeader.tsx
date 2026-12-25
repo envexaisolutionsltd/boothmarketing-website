@@ -1,81 +1,67 @@
 'use client'
 
-import { ArrowUpRight, Menu, X } from 'lucide-react'
-import Link from 'next/link'
-import { createPortal } from 'react-dom'
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import Link from 'next/link'
+import { ArrowUpRight, Menu, X } from 'lucide-react'
 import BoothLogo from './BoothLogo'
 
 const links = [
-  ['Who We Help', '/who-we-help'],
-  ['Services', '/what-we-automate'],
-  ['Workflow Examples', '/prototypes'],
-  ['How It Works', '/how-it-works'],
-  ['About', '/about'],
-  ['FAQ', '/faq'],
+  ['Who it’s for', '/who-we-help'],
+  ['How it works', '/how-it-works'],
+  ['The audit', '/automation-audit'],
 ] as const
 
 export default function SiteHeader() {
   const [open, setOpen] = useState(false)
-  const [isAlpha, setIsAlpha] = useState(false)
+  const [alpha, setAlpha] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
   const close = useRef<HTMLButtonElement>(null)
-  const dialog = useRef<HTMLElement>(null)
-
-  useEffect(() => {
-    setIsAlpha(window.location.hostname.toLowerCase() === 'alpha.boothmarketing.co.uk')
-  }, [])
-
+  const panel = useRef<HTMLElement>(null)
+  useEffect(() => setAlpha(window.location.hostname === 'alpha.boothmarketing.co.uk'), [])
   useEffect(() => {
     if (!open) return
     const previous = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     close.current?.focus()
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false)
-      if (event.key !== 'Tab' || !dialog.current) return
-      const items = Array.from(dialog.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'))
+    const keydown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+      if (e.key !== 'Tab' || !panel.current) return
+      const items = Array.from(panel.current.querySelectorAll<HTMLElement>('a[href],button'))
       if (!items.length) return
-      if (event.shiftKey && document.activeElement === items[0]) {
-        event.preventDefault()
-        items[items.length - 1].focus()
-      } else if (!event.shiftKey && document.activeElement === items[items.length - 1]) {
-        event.preventDefault()
-        items[0].focus()
-      }
+      if (e.shiftKey && document.activeElement === items[0]) { e.preventDefault(); items[items.length - 1].focus() }
+      else if (!e.shiftKey && document.activeElement === items[items.length - 1]) { e.preventDefault(); items[0].focus() }
     }
-    window.addEventListener('keydown', onKeyDown)
+    window.addEventListener('keydown', keydown)
     return () => {
       document.body.style.overflow = previous
-      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('keydown', keydown)
       trigger.current?.focus()
     }
   }, [open])
-
   return <>
-    {isAlpha && <aside className="booth-staging-banner" role="note">This is a staging environment — do not submit real information</aside>}
-    <header className="bm-nav-wrap">
-      <div className="bm-nav">
-        <button ref={trigger} className="bm-menu-trigger" onClick={() => setOpen(true)} aria-label="Open navigation menu" aria-expanded={open} aria-controls="booth-navigation">
-          <Menu size={20} /><span>Menu</span>
-        </button>
-        <BoothLogo className="bm-nav-logo" />
-        <Link className="bm-nav-cta" href="/book">Book a call <ArrowUpRight size={16} /></Link>
+    {alpha && <aside className="booth-staging-banner" role="note">This is a staging environment — do not submit real information</aside>}
+    <header className="bs-header">
+      <div className="bs-nav booth-container">
+        <BoothLogo className="bs-logo" />
+        <nav className="bs-desktop-nav" aria-label="Primary navigation">
+          {links.map(([label, href]) => <Link href={href} key={href}>{label}</Link>)}
+        </nav>
+        <div className="bs-nav-actions">
+          <Link className="bs-nav-cta" href="/automation-audit">Request an audit <ArrowUpRight size={15} /></Link>
+          <button ref={trigger} className="bs-menu-trigger" aria-label="Open navigation" aria-expanded={open} onClick={() => setOpen(true)}><Menu size={22} /></button>
+        </div>
       </div>
     </header>
-    {open && typeof document !== 'undefined' && createPortal(
-      <div className="bm-menu-layer">
-        <button className="bm-menu-overlay" aria-label="Close navigation" onClick={() => setOpen(false)} tabIndex={-1} />
-        <aside ref={dialog} id="booth-navigation" className="bm-menu-panel" role="dialog" aria-modal="true" aria-label="Site navigation">
-          <div className="bm-menu-top"><span>Explore Booth</span><button ref={close} onClick={() => setOpen(false)} aria-label="Close menu"><X size={22} /></button></div>
-          <nav aria-label="Site navigation">
-            <Link href="/" onClick={() => setOpen(false)}>Home <ArrowUpRight size={17} /></Link>
-            {links.map(([label, href]) => <Link key={href} href={href} onClick={() => setOpen(false)}>{label}<ArrowUpRight size={17} /></Link>)}
-            <Link href="/automation-audit" onClick={() => setOpen(false)}>Request an audit <ArrowUpRight size={17} /></Link>
-            <Link href="/book" onClick={() => setOpen(false)}>Book a call <ArrowUpRight size={17} /></Link>
-          </nav>
-        </aside>
-      </div>, document.body
-    )}
+    {open && typeof document !== 'undefined' && createPortal(<div className="bs-menu-layer">
+      <button className="bs-overlay" aria-label="Close navigation" tabIndex={-1} onClick={() => setOpen(false)} />
+      <aside className="bs-panel" ref={panel} role="dialog" aria-modal="true" aria-label="Site navigation">
+        <div className="bs-panel-top">Booth Marketing <button ref={close} onClick={() => setOpen(false)} aria-label="Close menu"><X size={22} /></button></div>
+        <nav aria-label="Mobile navigation">
+          {[['Home','/'], ...links, ['Services','/what-we-automate'], ['Workflow examples','/prototypes'], ['About','/about'], ['FAQ','/faq'], ['Book a call','/book']].map(([label, href]) =>
+            <Link href={href} key={href} onClick={() => setOpen(false)}>{label}<ArrowUpRight size={17} /></Link>)}
+        </nav>
+      </aside>
+    </div>, document.body)}
   </>
 }

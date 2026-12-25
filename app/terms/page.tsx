@@ -3,7 +3,7 @@ import SiteHeader from '../../components/SiteHeader'
 
 export default function TermsPage() {
   return (
-    <main className="min-h-screen bg-[#090a0b] text-[#f4f4f3]">
+    <main className="booth-public bs-site">
       <SiteHeader />
       <section className="py-12 sm:py-16">
         <div className="mx-auto w-[min(900px,calc(100%-28px))]">
@@ -21,3 +21,4 @@ export default function TermsPage() {
     </main>
   )
 }
+

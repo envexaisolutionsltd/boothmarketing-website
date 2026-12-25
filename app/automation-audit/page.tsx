@@ -1,16 +1,58 @@
 'use client'
+
 import { FormEvent, useState } from 'react'
 import { ArrowRight, Check } from 'lucide-react'
 import SiteHeader from '../../components/SiteHeader'
 import SiteFooter from '../../components/SiteFooter'
 
-export default function AutomationAuditPage(){
- const[industry,setIndustry]=useState('Not sure');const[bottleneck,setBottleneck]=useState('Not sure');const[teamSize,setTeamSize]=useState('Not sure');const[status,setStatus]=useState<'idle'|'sending'|'success'|'error'>('idle');const[error,setError]=useState('')
- async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();setStatus('sending');setError('');const form=e.currentTarget;const f=new FormData(form);try{const res=await fetch('/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({enquiryType:'AUTOMATION_AUDIT',name:f.get('name'),company:f.get('company'),email:f.get('email'),phone:f.get('phone'),challenge:`Industry: ${industry}; Bottleneck: ${bottleneck}; Team size: ${teamSize}. ${f.get('challenge')||''}`,industry,teamSize,consent:f.get('consent')==='on',websiteCompany:f.get('websiteCompany')})});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||'Unable to submit your request.');setStatus('success');form.reset()}catch(err){setStatus('error');setError(err instanceof Error?err.message:'Unable to submit your request.')}}
- return <main className="booth-public redesign min-h-screen"><SiteHeader/>
- <section className="border-b booth-rule bg-[#080808]"><div className="booth-container py-12 sm:py-16 lg:py-24"><p className="booth-kicker">Free Automation Audit</p><h1 className="booth-display booth-mobile-heading mt-5 max-w-[880px]">Find the opportunities <span className="text-[#b89a96">your current workflow misses.</span></h1><p className="booth-copy mt-6 max-w-[690px] text-[16px] leading-7">Tell us how prospects, enquiries or operational requests move through your business. We will review the handoffs and identify where automation may help.</p></div></section>
- <section className="booth-section border-b booth-rule"><div className="booth-container grid gap-10 lg:grid-cols-[.75fr_1.25fr]"><div><p className="booth-kicker">What the audit is for</p><h2 className="booth-display mt-4 text-[34px] leading-[1.04] sm:text-[46px]">Clarity before investment.</h2><p className="booth-copy mt-5 text-[14px] leading-7">The first step is understanding the operation, not selling you software. The review can surface repetitive processes, bottlenecks, disconnected tools and tasks that may be better handled by a controlled workflow.</p><div className="mt-7 space-y-3">{['Repetitive manual processes','Workflow bottlenecks','Disconnected software tools','Tasks that could be automated','Opportunities to reduce wasted time'].map(x=><div key={x} className="flex gap-3 text-[13px] text-[#bbb]"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#d92f3c]"/>{x}</div>)}</div></div>
- <form onSubmit={submit} className="booth-panel p-5 sm:p-7"><div className="mb-7 grid gap-4 sm:grid-cols-3">{[{label:"Your industry",value:industry,set:setIndustry,options:["Not sure","Professional services","Healthcare","Logistics and transport","Retail and e-commerce","Other"]},{label:"Main bottleneck",value:bottleneck,set:setBottleneck,options:["Not sure","Prospect research","Outreach and follow-up","Lead qualification","Appointment booking","Customer enquiries","Manual data entry","Document processing","Disconnected tools","Other"]},{label:"Team size",value:teamSize,set:setTeamSize,options:["Not sure","1–10 employees","11–50 employees","51–200 employees","200+ employees"]}].map(item=><label key={item.label} className="text-[12px] text-[#a2a3a8]">{item.label}<select className="mt-2 min-h-[48px] w-full px-3" value={item.value} onChange={e=>item.set(e.target.value)}>{item.options.map(option=><option key={option} value={option}>{option}</option>)}</select></label>)}</div><input name="websiteCompany" className="hidden" tabIndex={-1} autoComplete="off"/><div className="grid gap-4 sm:grid-cols-2"><Field name="name" label="Full name" required autoComplete="name"/><Field name="company" label="Business name" required autoComplete="organization"/><Field name="email" label="Work email" required type="email" autoComplete="email"/><Field name="phone" label="Phone number (optional)" type="tel" autoComplete="tel"/></div><label className="mt-4 block text-[12px] text-[#a2a3a8]">Biggest operational challenge (optional)<textarea name="challenge" maxLength={1500} rows={6} className="mt-2 w-full p-3" placeholder="Briefly describe the repetitive work, handoffs, bottleneck or process that is taking more time than it should."/></label><label className="mt-4 flex items-start gap-3 text-[11px] leading-5 text-[#858585]"><input required name="consent" type="checkbox" className="mt-1 h-4 w-4 shrink-0"/><span>I agree that Booth Marketing may use these details to assess my request and contact me about this automation audit. See the <a href="/privacy" className="text-[#ccc] underline underline-offset-2">privacy notice</a>.</span></label>{status==='success'&&<div role="status" className="mt-5 rounded-lg border border-emerald-500/20 bg-emerald-500/[.05] p-4 text-[12px] leading-6 text-emerald-200">Your Automation Audit request has been received and stored. Booth Marketing can now review it and follow up.</div>}{status==='error'&&<div role="alert" className="mt-5 rounded-lg border border-[#d92f3c]/25 bg-[#190f11] p-4 text-[12px] leading-6 text-[#e1b4b8]">{error} You can correct the details and try again.</div>}<button disabled={status==='sending'} className="booth-primary mt-5 inline-flex w-full items-center justify-center disabled:cursor-wait disabled:opacity-60 sm:w-auto">{status==='sending'?'Submitting...':'Request an Automation Audit'}<ArrowRight className="ml-2 h-4 w-4"/></button><p className="mt-4 text-[10px] leading-5 text-[#666]">No payment or commitment. Confirmation is only shown after the request has been accepted by the server.</p></form></div></section><SiteFooter/></main>
+export default function AutomationAudit() {
+  const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle')
+  const [error, setError] = useState('')
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const form = event.currentTarget
+    const data = new FormData(form)
+    setStatus('sending')
+    setError('')
+    try {
+      const response = await fetch('/api/leads', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          enquiryType: 'AUTOMATION_AUDIT', name: data.get('name'), email: data.get('email'),
+          company: data.get('company'), phone: data.get('phone'),
+          challenge: 'Role: ' + String(data.get('role') || '') + '. ' + String(data.get('challenge') || ''),
+          consent: data.get('consent') === 'on', websiteCompany: data.get('websiteCompany'),
+        }),
+      })
+      const result = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(result.error || 'Unable to submit your request.')
+      setStatus('success')
+      form.reset()
+    } catch (err) {
+      setStatus('error')
+      setError(err instanceof Error ? err.message : 'Unable to submit your request.')
+    }
+  }
+  return <main className="booth-public bs-site"><SiteHeader />
+    <section className="bs-page-hero"><div className="booth-container"><p className="bs-label">The audit</p><h1>Free Automation Audit.</h1><p className="bs-copy">Tell us where work gets stuck. We’ll review your process and discuss the opportunities worth exploring.</p></div></section>
+    <section className="bs-section"><div className="booth-container bs-form-layout">
+      <div><h2>What you can expect</h2><ul className="bs-checks">{['An initial review of your workflow', 'A short introductory conversation', 'Practical recommendations and next steps', 'No obligation to proceed'].map(x => <li key={x}><Check size={18} />{x}</li>)}</ul></div>
+      <form className="bs-form bs-card" onSubmit={submit}>
+        <h2>Request your audit</h2>
+        <label>Full name<input name="name" autoComplete="name" required maxLength={160} /></label>
+        <label>Work email<input name="email" type="email" autoComplete="email" required maxLength={200} /></label>
+        <label>Company name<input name="company" autoComplete="organization" required maxLength={160} /></label>
+        <label>Your role<input name="role" autoComplete="organization-title" maxLength={160} /></label>
+        <label>Phone number (optional)<input name="phone" type="tel" autoComplete="tel" maxLength={40} /></label>
+        <label>Biggest workflow problem<textarea name="challenge" rows={5} maxLength={1500} placeholder="Where does your team spend time on repetitive work?" /></label>
+        <input name="websiteCompany" className="bs-honeypot" tabIndex={-1} autoComplete="off" />
+        <label className="bs-consent"><input type="checkbox" name="consent" required /><span>I agree Booth Marketing may contact me about this audit. See our <a href="/privacy">privacy notice</a>.</span></label>
+        {status === 'success' && <p role="status">Your request has been received.</p>}
+        {status === 'error' && <p role="alert">{error}</p>}
+        <button className="bs-primary" disabled={status === 'sending'}>{status === 'sending' ? 'Submitting…' : 'Submit audit request'} <ArrowRight size={17} /></button>
+      </form>
+    </div></section>
+    <section className="bs-section bs-muted"><div className="booth-container"><h2>After you submit</h2><p className="bs-copy">We review your request, arrange an introductory conversation and discuss recommendations. You decide whether to move forward.</p></div></section>
+    <SiteFooter />
+  </main>
 }
-function Field({name,label,required=false,type='text',autoComplete}:{name:string;label:string;required?:boolean;type?:string;autoComplete?:string}){return <label className="text-[12px] text-[#a2a3a8]">{label}{required?' *':''}<input required={required} maxLength={type==='email'?200:160} name={name} type={type} autoComplete={autoComplete} className="mt-2 min-h-[48px] w-full px-3"/></label>}
-

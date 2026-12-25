@@ -6,6 +6,7 @@ const nextConfig={
   },
   async redirects(){
     return [
+      {source:'/automation-landing',destination:'/automation-audit',permanent:false},
       {source:'/websites',destination:'/what-we-automate',permanent:true},
       {source:'/website-audit',destination:'/automation-audit',permanent:true},
       {source:'/automation',destination:'/what-we-automate',permanent:true},
@@ -28,3 +29,4 @@ const nextConfig={
   }
 }
 export default nextConfig
+

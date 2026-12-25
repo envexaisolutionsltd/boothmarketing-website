@@ -5,7 +5,7 @@ import { boothMarketingPublic } from '@/lib/public-company'
 
 const SITE_URL = 'https://www.boothmarketing.co.uk'
 const TITLE = 'AI Automation Agency UK | Booth Marketing'
-const DESCRIPTION = 'Practical AI automation for established businesses. Booth Marketing identifies repetitive work and bottlenecks, prototypes useful workflows and builds automation around the opportunities worth solving.'
+const DESCRIPTION = 'Booth Marketing helps established B2B businesses reduce repetitive admin, handle enquiries and connect workflows. Request a practical Automation Audit.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL), title: TITLE, description: DESCRIPTION, alternates: { canonical: '/' },
@@ -17,3 +17,4 @@ const organizationSchema={'@context':'https://schema.org','@type':'Organization'
 const websiteSchema={'@context':'https://schema.org','@type':'WebSite',name:boothMarketingPublic.companyName,url:SITE_URL}
 const serviceSchema={'@context':'https://schema.org','@type':'Service',name:'AI Automation for Business',provider:{'@type':'Organization',name:boothMarketingPublic.companyName,url:SITE_URL},serviceType:['AI Automation','Business Process Automation','AI Workflow Automation','AI Automation Prototyping'],areaServed:'United Kingdom'}
 export default function RootLayout({children}:Readonly<{children:React.ReactNode}>){return <html lang="en"><body>{children}<WebMCPTools/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(organizationSchema)}}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(websiteSchema)}}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(serviceSchema)}}/></body></html>}
+
