@@ -1,5 +1,5 @@
 import { BOOKING_DURATION_MINUTES } from './booking-calendar'
-import { db } from './db'
+import { db, protectPrivateTable } from './db'
 import { buildEnquiryNotices } from './enquiry-notices'
 import type { TransactionSql } from 'postgres'
 
@@ -26,12 +26,12 @@ export function bookingNotices(b:{id:string;name:string;email:string;date:string
 }
 let schema:Promise<void>|undefined
 export function ensureNotificationSchema(){
- if(!schema)schema=(async()=>{await db()`CREATE TABLE IF NOT EXISTS notification_outbox (
+ if(!schema)schema=db().begin(async tx=>{await tx`SELECT pg_advisory_xact_lock(70938105)`;await tx`CREATE TABLE IF NOT EXISTS notification_outbox (
  id TEXT PRIMARY KEY, message JSONB NOT NULL, state TEXT NOT NULL DEFAULT 'pending',
  attempts INTEGER NOT NULL DEFAULT 0, available_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), lease_token TEXT, lease_until TIMESTAMPTZ,
  provider_id TEXT, last_error TEXT, sent_at TIMESTAMPTZ
- )`;await db()`CREATE INDEX IF NOT EXISTS notification_outbox_ready_idx ON notification_outbox(state,available_at)`})().catch(e=>{schema=undefined;throw e})
+ )`;await protectPrivateTable(tx,'notification_outbox');await tx`CREATE INDEX IF NOT EXISTS notification_outbox_ready_idx ON notification_outbox(state,available_at)`}).then(()=>undefined).catch(e=>{schema=undefined;throw e})
  return schema
 }
 export async function enqueueNotices(tx:TransactionSql,notices:Notice[]){

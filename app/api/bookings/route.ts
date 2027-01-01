@@ -1,14 +1,17 @@
 import { NextResponse, after } from 'next/server'
-import { db } from '@/lib/db'
+import { db, protectPrivateTable } from '@/lib/db'
 import { bookingNotices, ensureNotificationSchema, enqueueNotices } from '@/lib/notification-outbox'
 import { runNativeNotifications } from '@/lib/notification-worker'
 export const maxDuration=60
-import { clientIp,hasAllowedJsonSize,rateLimit,safeText,sameOrigin } from '@/lib/security'
+import { clientIp,readJsonObject,jsonRequestError,rateLimit,safeText,sameOrigin } from '@/lib/security'
 
 import { BOOKING_TIMEZONE, BOOKING_DURATION_MINUTES, bookingDates, isBookableSlot, availableBookingDays } from '@/lib/booking-calendar'
 
-async function ensureTable(){
-  await db()`CREATE TABLE IF NOT EXISTS bookings (
+let bookingSchema:Promise<void>|undefined
+function ensureTable(){
+  if(!bookingSchema)bookingSchema=db().begin(async tx=>{
+  await tx`SELECT pg_advisory_xact_lock(70938103)`
+  await tx`CREATE TABLE IF NOT EXISTS bookings (
     id TEXT PRIMARY KEY,
     booking_date DATE NOT NULL,
     booking_time TEXT NOT NULL,
@@ -19,6 +22,9 @@ async function ensureTable(){
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(booking_date, booking_time)
   )`
+  await protectPrivateTable(tx,'bookings')
+  }).then(()=>undefined).catch(e=>{bookingSchema=undefined;throw e})
+  return bookingSchema
 }
 
 export async function GET(){
@@ -34,10 +40,9 @@ export async function GET(){
 export async function POST(request:Request){
   try{
     if(!sameOrigin(request))return NextResponse.json({error:'Invalid request'},{status:403})
-    if(!hasAllowedJsonSize(request,12_000))return NextResponse.json({error:'Request too large'},{status:413})
-    const gate=rateLimit(`booking:${clientIp(request)}`,5,10*60*1000)
+    const body=await readJsonObject(request,12_000)
+    const gate=await rateLimit(`booking:${clientIp(request)}`,5,10*60*1000)
     if(!gate.ok)return NextResponse.json({error:'Too many attempts. Please try again shortly.'},{status:429})
-    const body=await request.json()
     if(safeText(body.websiteCompany,100))return NextResponse.json({success:true})
     const name=safeText(body.name,120),email=safeText(body.email,200).toLowerCase(),company=safeText(body.company,160),notes=safeText(body.notes,1000),date=safeText(body.date,10),time=safeText(body.time,5)
     if(!name||!email||!company||!date||!time)return NextResponse.json({error:'Complete all required booking details.'},{status:400})
@@ -49,5 +54,5 @@ export async function POST(request:Request){
     try{await db().begin(async tx=>{await tx`INSERT INTO bookings(id,booking_date,booking_time,name,email,company,notes) VALUES(${id},${date},${time},${name},${email},${company},${notes})`;await enqueueNotices(tx,notices)})}catch(error){if((error as {code?:string})?.code==='23505')return NextResponse.json({error:'That time has just been booked. Please choose another.'},{status:409});throw error}
     if(notices.length)after(async()=>{await runNativeNotifications()})
     return NextResponse.json({success:true,date,time},{status:201})
-  }catch{return NextResponse.json({error:'Unable to complete the booking.'},{status:500})}
+  }catch(error){return jsonRequestError(error)??NextResponse.json({error:'Unable to complete the booking.'},{status:500})}
 }

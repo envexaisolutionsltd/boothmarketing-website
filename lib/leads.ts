@@ -1,4 +1,4 @@
-import { db } from './db'
+import { db, protectPrivateTable } from './db'
 import { enquiryNotices, ensureNotificationSchema, enqueueNotices } from './notification-outbox'
 import type { LeadStatus, LeadSource } from './crm'
 export type { LeadStatus } from './crm'
@@ -7,8 +7,10 @@ export type Lead={id:string;name:string;email:string;company:string;phone?:strin
 export type LeadActivity={id:string;leadId:string;activityType:string;summary:string;metadata:Record<string,unknown>;createdAt:string}
 type LeadRow={id:string;name:string;email:string;company:string;phone?:string|null;consent?:boolean|null;industry:string|null;team_size:string|null;challenge:string|null;status:LeadStatus;source?:LeadSource|null;owner?:string|null;next_action?:string|null;next_action_due?:string|Date|null;do_not_contact?:boolean|null;enquiry_type?:EnquiryType|null;notes:string|null;website_url:string|null;opportunity_score:string|null;first_impression:string|null;trust_issues:string|null;conversion_issues:string|null;ux_issues:string|null;technical_issues:string|null;ai_search_issues:string|null;recommended_changes:string|null;outreach_angle:string|null;created_at:string|Date;updated_at:string|Date|null}
 function map(r:LeadRow):Lead{return{id:r.id,name:r.name,email:r.email,company:r.company,phone:r.phone||'',consent:Boolean(r.consent),industry:r.industry||'',teamSize:r.team_size||'',challenge:r.challenge||'',status:r.status,source:r.source||'WEBSITE_ENQUIRY',owner:r.owner||'',nextAction:r.next_action||'',nextActionDue:r.next_action_due?(typeof r.next_action_due==='string'?r.next_action_due.slice(0,10):r.next_action_due.toISOString().slice(0,10)):'',doNotContact:Boolean(r.do_not_contact),enquiryType:r.enquiry_type||'WEBSITE_AUDIT',notes:r.notes||'',websiteUrl:r.website_url||'',opportunityScore:r.opportunity_score||'',firstImpression:r.first_impression||'',trustIssues:r.trust_issues||'',conversionIssues:r.conversion_issues||'',uxIssues:r.ux_issues||'',technicalIssues:r.technical_issues||'',aiSearchIssues:r.ai_search_issues||'',recommendedChanges:r.recommended_changes||'',outreachAngle:r.outreach_angle||'',createdAt:new Date(r.created_at).toISOString(),updatedAt:r.updated_at?new Date(r.updated_at).toISOString():undefined}}
-async function ensureLeadSchema(){
- const sql=db()
+let leadSchema:Promise<void>|undefined
+function ensureLeadSchema(){
+ if(!leadSchema)leadSchema=db().begin(async sql=>{
+ await sql`SELECT pg_advisory_xact_lock(70938104)`
  await sql`CREATE TABLE IF NOT EXISTS leads(
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
@@ -52,6 +54,10 @@ async function ensureLeadSchema(){
   created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
  )`
  await sql`CREATE INDEX IF NOT EXISTS lead_activity_lead_id_idx ON lead_activity (lead_id,created_at DESC)`
+ await protectPrivateTable(sql,'leads')
+ await protectPrivateTable(sql,'lead_activity')
+ }).then(()=>undefined).catch(e=>{leadSchema=undefined;throw e})
+ return leadSchema
 }
 export async function getLeads(){await ensureLeadSchema();const rows=await db()`SELECT * FROM leads ORDER BY created_at DESC`;return rows.map(r=>map(r as unknown as LeadRow))}
 export async function getLeadById(id:string){await ensureLeadSchema();const rows=await db()`SELECT * FROM leads WHERE id=${id} LIMIT 1`;return rows[0]?map(rows[0] as unknown as LeadRow):null}

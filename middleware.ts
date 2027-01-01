@@ -39,7 +39,7 @@ export async function middleware(request: NextRequest) {
 
   const isAlpha = hostname.toLowerCase() === 'alpha.boothmarketing.co.uk'
 
-  if (isAlpha && (request.method === 'POST' || pathname === '/api/cron/notifications') && (pathname === '/api/leads' || pathname === '/api/bookings' || pathname === '/api/automation/notifications' || pathname === '/api/admin/notifications' || pathname === '/api/cron/notifications')) {
+  if ((isAlpha || process.env.VERCEL_ENV === 'preview') && (pathname === '/api' || pathname.startsWith('/api/') || pathname === '/admin' || pathname.startsWith('/admin/') || !['GET','HEAD'].includes(request.method))) {
     return NextResponse.json({ error: 'Submissions are disabled on the alpha staging site.' }, { status: 403, headers: { 'X-Robots-Tag': 'noindex, nofollow' } })
   }
 

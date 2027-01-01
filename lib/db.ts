@@ -1,4 +1,4 @@
-import postgres from 'postgres'
+import postgres, { type TransactionSql } from 'postgres'
 
 let client: ReturnType<typeof postgres> | null = null
 
@@ -16,4 +16,13 @@ export function db() {
     })
   }
   return client
+}
+
+/** The runtime is the table owner; client-side Supabase roles must have no access. */
+export async function protectPrivateTable(tx:TransactionSql,table:'bookings'|'leads'|'lead_activity'|'notification_outbox'|'request_rate_limits'){
+  const name=tx('public.'+table)
+  await tx`ALTER TABLE ${name} ENABLE ROW LEVEL SECURITY`
+  await tx`REVOKE ALL PRIVILEGES ON TABLE ${name} FROM PUBLIC`
+  const roles=await tx`SELECT rolname FROM pg_roles WHERE rolname IN ('anon','authenticated')`
+  for(const role of roles)await tx`REVOKE ALL PRIVILEGES ON TABLE ${name} FROM ${tx(String(role.rolname))}`
 }
