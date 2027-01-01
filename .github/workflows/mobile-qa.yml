@@ -1,42 +1,63 @@
-name: Mobile QA
+name: Responsive preview QA
 
 on:
   workflow_dispatch:
-  push:
+  pull_request:
     branches: [main]
+  push:
+    branches: [redesign/brand-growth-2027]
     paths:
       - 'app/**'
       - 'components/**'
+      - 'lib/**'
       - 'scripts/mobile-qa.mjs'
       - '.github/workflows/mobile-qa.yml'
+      - 'middleware.ts'
+      - 'next.config.mjs'
+
+permissions:
+  contents: read
 
 jobs:
   mobile-qa:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
+    env:
+      BOOTH_LOCAL_DESIGN_PREVIEW: 'true'
+      BOOTH_NOTIFICATIONS_ENABLED: 'false'
+      QA_BASE_URL: http://127.0.0.1:3000
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-
+          node-version: '22'
+          cache: npm
+      - run: npm ci
       - name: Install Playwright
         run: |
-          npm install --no-save playwright@1.55.0
+          npm install --no-save --package-lock=false playwright@1.55.0
           npx playwright install --with-deps chromium
-
-      - name: Run live mobile QA
-        env:
-          QA_BASE_URL: https://www.boothmarketing.co.uk
+      - name: Start isolated local preview
+        run: |
+          npm run dev -- --hostname 127.0.0.1 --port 3000 > preview.log 2>&1 &
+          echo $! > preview.pid
+          for attempt in $(seq 1 60); do
+            if curl --max-time 10 -fsSI "$QA_BASE_URL" | grep -i 'x-robots-tag: noindex'; then exit 0; fi
+            sleep 2
+          done
+          cat preview.log
+          exit 1
+      - name: Run responsive and conversion QA
         run: node scripts/mobile-qa.mjs
-
-      - name: Upload QA screenshots
+      - name: Upload QA evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: mobile-qa-screenshots
-          path: qa-artifacts
+          name: responsive-preview-qa
+          path: |
+            qa-artifacts
+            preview.log
           if-no-files-found: ignore
+      - name: Stop preview
+        if: always()
+        run: if test -f preview.pid; then kill "$(cat preview.pid)" || true; fi
