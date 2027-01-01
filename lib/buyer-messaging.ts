@@ -1,5 +1,11 @@
 // Practical buyer objections; no invented customer identity.
 export const objectionGroups = [
+ {title:'Websites and growth',questions:[
+  {q:'Our website already works. Why change it?',a:'You may not need a rebuild. We review whether the site communicates your value, earns confidence and makes it easy to enquire. Targeted improvements may be enough.'},
+  {q:'Most of our work comes from referrals. Does the website matter?',a:'A referred buyer may still check your website before contacting you. Clear services, appropriate proof and an easy next step can support that decision.'},
+  {q:'Can I build a website using AI myself?',a:'AI can speed up development, but the offer, buyer journey, trustworthy content, accessibility and testing still need care. We focus on those commercial decisions.'},
+  {q:'Can you connect our new website to our existing systems?',a:'Where appropriate, we can scope how enquiries move to your approved tools and who owns follow-up. We assess compatibility and permissions before implementation.'},
+ ]},
  {title:'Is AI right for my business?',questions:[
   {q:'Why do I actually need AI?',a:'You may not. AI is useful when repetitive work requires reading, sorting, searching or drafting. Rules handle predictable steps. We find the bottleneck first and assess whether either approach is worth the cost.'},
   {q:'We already have a CRM. Do we need to replace it?',a:'Not necessarily. The opportunity is often connecting your existing tools and removing manual handoffs, rather than replacing working systems.'},

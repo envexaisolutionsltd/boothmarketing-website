@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Free Automation Audit | Booth Marketing',
-  description: 'Describe the repetitive work, bottlenecks or disconnected systems in your business and request a practical Automation Audit.',
+  title: 'Free Growth Audit | Booth Marketing',
+  description: 'Request a free growth audit to identify improvements in your website, enquiry journey and business systems.',
   alternates: { canonical: '/automation-audit' },
 }
 

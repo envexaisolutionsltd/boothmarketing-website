@@ -17,9 +17,11 @@ export function GET(request: Request) {
     '',
     '## Authoritative URLs',
     `- Homepage: ${publicUrls.home}`,
+    `- Conversion websites: ${publicUrls.websites}`,
+    `- Independent design concepts: ${publicUrls.work}`,
     `- What we automate: ${publicUrls.whatWeAutomate}`,
     `- Interactive workflow example: ${publicUrls.prototypes}`,
-    `- Automation audit: ${publicUrls.automationAudit}`,
+    `- Free growth audit: ${publicUrls.automationAudit}`,
     `- How it works: ${publicUrls.howItWorks}`,
     
     `- Frequently asked questions: ${publicUrls.faq}`,
