@@ -1,5 +1,6 @@
 import { BOOKING_DURATION_MINUTES } from './booking-calendar'
 import { db } from './db'
+import { buildEnquiryNotices } from './enquiry-notices'
 import type { TransactionSql } from 'postgres'
 
 export type Message={from:string;to:string[];subject:string;text:string}
@@ -13,14 +14,8 @@ export function notificationConfig(){
  const isolated=process.env.NEXT_PUBLIC_BOOTH_PREVIEW==='true'||process.env.VERCEL_ENV==='preview'
  return {enabled,from,internal,configured,isolated}
 }
-export function enquiryNotices(lead:{id:string;name:string;email:string;company:string;consent?:boolean;source?:string;doNotContact?:boolean}):Notice[]{
- if(lead.source==='OUTBOUND_PROSPECT')return []
- const c=notificationConfig()
- if(!c.enabled||c.isolated)return []
- const notices:Notice[]=[]
- if(c.internal)notices.push({id:'enquiry-'+lead.id+'-internal',message:{from:c.from,to:[c.internal],subject:'New Booth Marketing enquiry',text:`A new website enquiry is waiting for your review.\n\nOpen the private CRM: https://www.boothmarketing.co.uk/admin/leads/${lead.id}\n\nNo automated sales message has been sent.`}})
- if(lead.consent&&!lead.doNotContact)notices.push({id:'enquiry-'+lead.id+'-customer',message:{from:c.from,to:[lead.email],subject:'We received your Booth Marketing enquiry',text:`Hi ${lead.name},\n\nThank you for contacting Booth Marketing. We have received your enquiry and will review what you would like to improve.\n\nBooth Marketing`}})
- return notices
+export function enquiryNotices(lead:Parameters<typeof buildEnquiryNotices>[0]):Notice[]{
+ return buildEnquiryNotices(lead,notificationConfig())
 }
 export function bookingNotices(b:{id:string;name:string;email:string;date:string;time:string}):Notice[]{
  const c=notificationConfig();if(!c.enabled||c.isolated)return []

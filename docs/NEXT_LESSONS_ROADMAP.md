@@ -13,3 +13,10 @@ The Prototype AI Build outline shows 19 lessons marked done, from Vibecoding to 
 8. Prospect workflow: select one business from the CSV; research its actual offer and audience, identify a specific bottleneck, define fictional persona and brand requirements, form an implementation prompt, build an independent concept and test it before outreach.
 
 Later modules were identified from the course outline, not independently watched or transcribed. Some lessons are locked until preceding requirements are completed. Do not mark lessons complete on the user's behalf merely to unlock material.
+
+## Webhook Email Automations — Workflow Build - Gmail
+Reviewed selected parts of the lesson demonstration (recipient mapped from the submitted email, message subject/body, saving submitted form fields in a table and testing sample rows). The entire video and subsequent locked lessons have not been verified.
+
+Native Booth adaptation: the existing form API validates and stores enquiries in PostgreSQL, and the existing notification queue handles email delivery. Request-specific acknowledgement and internal notification templates use the existing enquiry type rather than adding a mail or spreadsheet integration. Website audit customers now have an unchecked, optional service-contact choice. Outbound prospects remain excluded, customer acknowledgements require permission, internal messages contain only a private CRM link, and delivery remains disabled in preview. The template confirms receipt, not completion of the audit. Synthetic tests cover the three message types, consent and suppression, preview isolation, and the existing mocked mail provider.
+
+Next lesson in this module: Tailored Emails (locked at the time of review). Calendar, Stripe and website optimisation modules retain their own course prerequisites.
