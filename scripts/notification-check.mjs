@@ -50,6 +50,10 @@ assert.match(read('app/website-audit/page.tsx'),/consent:form.get\('consent'\)==
 assert.match(read('app/website-audit/page.tsx'),/name="consent" type="checkbox"/)
 assert.match(read('lib/leads.ts'),/await db\(\)\.begin/)
 assert.match(read('app/api/bookings/route.ts'),/await db\(\)\.begin/)
+assert.match(read('app/api/bookings/route.ts'),/if\(notices.length\)after\(async\(\)=>\{await runNativeNotifications\(\)/)
+assert.doesNotMatch(read('app/api/bookings/route.ts'),/api\.resend\.com|RESEND_API_KEY|sendEmail\(/)
+assert.match(read('lib/notification-outbox.ts'),/const c=notificationConfig\(\);if\(!c.enabled\|\|c.isolated\)return \[\]/)
+
 for(const p of ['app/api/leads/route.ts','app/api/bookings/route.ts'])assert.match(read(p),/after\(async\(\)=>\{await runNativeNotifications\(\)/)
 assert.match(read('app/api/admin/notifications/route.ts'),/isAdminSession/)
 assert.match(read('app/api/cron/notifications/route.ts'),/timingSafeEqual/)

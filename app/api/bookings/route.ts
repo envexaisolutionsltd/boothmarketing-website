@@ -31,14 +31,6 @@ export async function GET(){
   }catch{return NextResponse.json({error:'Booking availability is temporarily unavailable.'},{status:500})}
 }
 
-async function sendEmail(to:string,subject:string,html:string){
-  if(process.env.NEXT_PUBLIC_BOOTH_PREVIEW==='true'||process.env.VERCEL_ENV==='preview')return
-  const key=process.env.RESEND_API_KEY
-  const from=process.env.RESEND_FROM_EMAIL||'Booth Marketing <bookings@boothmarketing.co.uk>'
-  if(!key)return
-  await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify({from,to:[to],subject,html})})
-}
-
 export async function POST(request:Request){
   try{
     if(!sameOrigin(request))return NextResponse.json({error:'Invalid request'},{status:403})
@@ -55,13 +47,7 @@ export async function POST(request:Request){
     const id=crypto.randomUUID(),notices=bookingNotices({id,name,email,date,time})
     if(notices.length)await ensureNotificationSchema()
     try{await db().begin(async tx=>{await tx`INSERT INTO bookings(id,booking_date,booking_time,name,email,company,notes) VALUES(${id},${date},${time},${name},${email},${company},${notes})`;await enqueueNotices(tx,notices)})}catch(error){if((error as {code?:string})?.code==='23505')return NextResponse.json({error:'That time has just been booked. Please choose another.'},{status:409});throw error}
-    if(notices.length){after(async()=>{await runNativeNotifications()});return NextResponse.json({success:true,date,time},{status:201})}
-    const safe=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]||c))
-    const when=`${date} at ${time} (UK time, ${BOOKING_DURATION_MINUTES} minutes)`
-    await Promise.allSettled([
-      sendEmail(email,'Your Booth Marketing call is booked',`<p>Hi ${safe(name)},</p><p>Your Booth Marketing call is booked for <strong>${safe(when)}</strong>.</p><p>We look forward to speaking with you.</p>`),
-      process.env.BOOKING_NOTIFICATION_EMAIL?sendEmail(process.env.BOOKING_NOTIFICATION_EMAIL,'New Booth Marketing booking',`<p><strong>${safe(name)}</strong> from ${safe(company)} booked ${safe(when)}.</p><p>${safe(email)}</p><p>${safe(notes)}</p>`):Promise.resolve()
-    ])
+    if(notices.length)after(async()=>{await runNativeNotifications()})
     return NextResponse.json({success:true,date,time},{status:201})
   }catch{return NextResponse.json({error:'Unable to complete the booking.'},{status:500})}
 }
