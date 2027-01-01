@@ -28,7 +28,11 @@ try {
       assert.equal(await desktop.isVisible(),width>=960,`${width}: desktop navigation`)
     }
     await page.goto(base)
-    if(width===390||width===1440)await page.screenshot({path:"qa-artifacts/home-"+width+".png",fullPage:true})
+    if(width===390||width===1440){
+      await page.locator("img").evaluateAll(images=>images.forEach(img=>img.loading="eager"))
+      await page.waitForFunction(()=>Array.from(document.images).every(img=>img.complete&&img.naturalWidth>0))
+      await page.screenshot({path:"qa-artifacts/home-"+width+".png",fullPage:true})
+    }
     if(width<960){
       await page.getByRole('button',{name:'Open navigation'}).click()
       const menu=page.getByRole('navigation',{name:'Mobile navigation'})

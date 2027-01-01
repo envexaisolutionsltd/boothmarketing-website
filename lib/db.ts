@@ -9,7 +9,8 @@ export function db() {
     client = postgres(url, {
       max: 1,
       prepare: false,
-      ssl: 'require',
+      // Only the fixed, disposable GitHub Actions database may use plaintext loopback.
+      ssl: process.env.CI === 'true' && process.env.BOOTH_INTEGRATION_TEST === 'true' && url === 'postgres://booth:booth-ci-only@127.0.0.1:5432/booth_ci' ? false : 'require',
       idle_timeout: 20,
       connect_timeout: 10,
     })

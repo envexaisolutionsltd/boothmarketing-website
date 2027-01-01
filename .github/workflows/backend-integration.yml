@@ -1,0 +1,67 @@
+name: Isolated backend integration
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [redesign/brand-growth-2027]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: booth
+          POSTGRES_PASSWORD: booth-ci-only
+          POSTGRES_DB: booth_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U booth -d booth_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      BOOTH_INTEGRATION_TEST: 'true'
+      POSTGRES_URL: postgres://booth:booth-ci-only@127.0.0.1:5432/booth_ci
+      ADMIN_PASSWORD: synthetic-ci-admin-only
+      BOOTH_NOTIFICATIONS_ENABLED: 'true'
+      BOOTH_NOTIFICATION_EMAIL: internal@example.test
+      BOOTH_NOTIFICATION_FROM: Booth Marketing <hello@example.test>
+      RESEND_API_KEY: ''
+      QA_BASE_URL: http://127.0.0.1:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Build production configuration
+        run: npm run build
+      - name: Production indexing and metadata
+        run: python3 scripts/metadata-check.py
+      - name: Start disposable server
+        run: |
+          npm run start -- --hostname 127.0.0.1 --port 3000 > integration.log 2>&1 &
+          echo $! > integration.pid
+          for attempt in $(seq 1 60); do
+            if curl --max-time 5 -fsS "$QA_BASE_URL/api/bookings" >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat integration.log
+          exit 1
+      - name: Test real database and API with synthetic records
+        run: node scripts/backend-integration.mjs
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: isolated-backend-log
+          path: integration.log
+          if-no-files-found: ignore
+      - name: Stop server
+        if: always()
+        run: if test -f integration.pid; then kill "$(cat integration.pid)" || true; fi
