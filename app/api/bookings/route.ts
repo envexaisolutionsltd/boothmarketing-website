@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
+import { bookingNotices, ensureNotificationSchema, enqueueNotices, wakeNotificationWorker } from '@/lib/notification-outbox'
 import { clientIp,hasAllowedJsonSize,rateLimit,safeText,sameOrigin } from '@/lib/security'
 
 const TIMES=['10:00','11:30','14:00','15:30']
@@ -52,7 +53,10 @@ export async function POST(request:Request){
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return NextResponse.json({error:'Enter a valid email address.'},{status:400})
     if(!dateRange().includes(date))return NextResponse.json({error:'Choose one of the available dates.'},{status:400})
     await ensureTable()
-    try{await db()`INSERT INTO bookings(id,booking_date,booking_time,name,email,company,notes) VALUES(${crypto.randomUUID()},${date},${time},${name},${email},${company},${notes})`}catch{return NextResponse.json({error:'That time has just been booked. Please choose another.'},{status:409})}
+    const id=crypto.randomUUID(),notices=bookingNotices({id,name,email,date,time})
+    if(notices.length)await ensureNotificationSchema()
+    try{await db().begin(async tx=>{await tx`INSERT INTO bookings(id,booking_date,booking_time,name,email,company,notes) VALUES(${id},${date},${time},${name},${email},${company},${notes})`;await enqueueNotices(tx,notices)})}catch(error){if((error as {code?:string})?.code==='23505')return NextResponse.json({error:'That time has just been booked. Please choose another.'},{status:409});throw error}
+    if(notices.length){await wakeNotificationWorker();return NextResponse.json({success:true,date,time},{status:201})}
     const safe=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]||c))
     const when=`${date} at ${time} (UK time)`
     await Promise.allSettled([
