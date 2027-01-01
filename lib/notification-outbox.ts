@@ -35,7 +35,7 @@ export function ensureNotificationSchema(){
  return schema
 }
 export async function enqueueNotices(tx:TransactionSql,notices:Notice[]){
- for(const n of notices)await tx`INSERT INTO notification_outbox(id,message) VALUES(${n.id},${JSON.stringify(n.message)}::jsonb) ON CONFLICT(id) DO NOTHING`
+ for(const n of notices)await tx`INSERT INTO notification_outbox(id,message) VALUES(${n.id},${tx.json(n.message)}::jsonb) ON CONFLICT(id) DO NOTHING`
 }
 export async function claimNotice(){
  await ensureNotificationSchema()

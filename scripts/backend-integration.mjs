@@ -31,13 +31,14 @@ try{
  const submitted=await Promise.all([post('/api/leads',lead),post('/api/leads',lead)])
  assert.deepEqual(submitted.map(r=>r.status).sort(),[200,201])
  assert.equal(Number((await sql`SELECT count(*) FROM leads`)[0].count),1)
- const activity=await sql`SELECT activity_type FROM lead_activity`
+ const activity=await sql`SELECT activity_type, jsonb_typeof(metadata) AS metadata_type FROM lead_activity`
  assert.equal(activity.length,1)
  assert.equal(activity[0].activity_type,'CREATED')
+ assert.equal(activity[0].metadata_type,'object')
  console.log('PASS lead persistence, consent and concurrent duplicate protection')
- const queued=await sql`SELECT id,state,message,attempts FROM notification_outbox ORDER BY id`
+ const queued=await sql`SELECT id,state,message,attempts,jsonb_typeof(message) AS message_type FROM notification_outbox ORDER BY id`
  assert.equal(queued.length,4)
- assert(queued.every(q=>q.state==='pending'&&q.attempts===0&&q.message.to.every(addr=>addr.endsWith('@example.test'))))
+ assert(queued.every(q=>q.state==='pending'&&q.attempts===0&&q.message_type==='object'&&q.message.to.every(addr=>addr.endsWith('@example.test'))))
  assert(queued.some(q=>q.message.subject==='We received your Booth Marketing growth audit request'))
  assert(queued.some(q=>q.message.subject==='Your Booth Marketing call is booked'))
  console.log('PASS durable transactional notification queue; no provider key, no email sent')
