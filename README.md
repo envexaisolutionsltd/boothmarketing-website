@@ -19,3 +19,6 @@ npm run maintenance:check
 ```
 
 Candidate branch `redesign/brand-growth-2027` is explicitly enabled for isolated Vercel design previews. Preview submissions are simulated, APIs and admin are blocked, and indexing is forbidden. Production main is connected to Vercel; merge only after review and QA.
+
+## Issue and release discipline
+Follow the [GitHub issue workflow](GITHUB_ISSUES_GUIDE.md). Start with a tracked issue, work on the review branch, and document evidence on its pull request. A draft is not a release.
