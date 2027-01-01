@@ -1,9 +1,5 @@
-import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/page-metadata'
 
-export const metadata: Metadata = {
-  title: 'Free Growth Audit | Booth Marketing',
-  description: 'Request a free growth audit to identify improvements in your website, enquiry journey and business systems.',
-  alternates: { canonical: '/automation-audit' },
-}
+export const metadata = pageMetadata("/automation-audit", "Free growth audit", "Find where your website, enquiry journey or business systems could work better. Request a free growth audit with Booth Marketing.")
 
 export default function Layout({ children }: Readonly<{ children: React.ReactNode }>) { return children }

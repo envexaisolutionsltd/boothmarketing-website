@@ -1,5 +1,5 @@
-import type { Metadata } from "next"
+import { pageMetadata } from '@/lib/page-metadata'
 import ConceptDetail from "../../../components/ConceptDetail"
 const concept={"name": "Northstead Commercial Risk", "sector": "Commercial insurance", "headline": "Commercial insurance before insurance products.", "description": "A concept exploring how a commercial insurance proposition can establish relevance, confidence and a clear next step without overwhelming the buyer.", "image": "/work/northstead.png", "decisions": [["Position", "Establish the audience and proposition before asking the visitor to decode the service."], ["Prove", "Use sector context and professional hierarchy to support confidence without invented social proof."], ["Convert", "Keep the route toward a broker conversation obvious."]]} as const
-export const metadata:Metadata={title:concept.name+" | Independent concept | Booth Marketing",description:concept.description,alternates:{canonical:"/work/northstead-commercial-risk"},openGraph:{title:concept.name+" | Booth Marketing",description:concept.description,images:[concept.image]}}
+export const metadata = pageMetadata("/work/northstead-commercial-risk", concept.name+" | Independent concept", concept.description, {image:{url:concept.image,width:1440,height:900,alt:concept.name+" independent website concept"}})
 export default function Page(){return <ConceptDetail {...concept}/>}

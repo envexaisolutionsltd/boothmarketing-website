@@ -1,11 +1,11 @@
-import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/page-metadata'
 import SiteHeader from '../../components/SiteHeader'
 import SiteFooter from '../../components/SiteFooter'
 import { StudioButton, StudioPageHero } from '../../components/StudioSections'
 import { Inbox, FileText, MessageSquare, Layers3, ShieldCheck } from 'lucide-react'
 import Link from 'next/link'
 
-export const metadata:Metadata={title:'AI automation solutions | Booth Marketing',description:'Practical solutions for missed enquiries, delayed follow-ups, repetitive admin and disconnected systems in growing UK service businesses.',alternates:{canonical:'/what-we-automate'}}
+export const metadata = pageMetadata("/what-we-automate", "AI automation solutions", "Practical solutions for missed enquiries, delayed follow-ups, repetitive admin and disconnected systems in growing UK service businesses.")
 const solutions=[
  {id:'sales',icon:Inbox,title:'Enquiries & follow-ups',problem:'New enquiries get lost across inboxes and quotes depend on someone remembering to follow up.',steps:['Capture and classify new enquiries','Prepare CRM records and assign an owner','Flag outstanding quotes and prepare follow-ups'],control:'Your sales team decides who to contact and what to send.'},
  {id:'workflow',icon:FileText,title:'Documents & routine admin',problem:'Your team copies details between spreadsheets, documents and business software.',steps:['Extract defined fields from incoming documents','Validate completeness and flag exceptions','Prepare records for the next approved system'],control:'A person reviews uncertain or sensitive information.'},

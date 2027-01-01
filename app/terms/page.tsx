@@ -1,3 +1,5 @@
+import { pageMetadata } from '@/lib/page-metadata'
+export const metadata = pageMetadata("/terms", "Website terms of use", "Read the terms governing the use of the Booth Marketing website, examples and enquiries.")
 import SiteFooter from '../../components/SiteFooter'
 import SiteHeader from '../../components/SiteHeader'
 

@@ -1,10 +1,10 @@
-import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/page-metadata'
 import SiteHeader from '../../components/SiteHeader'
 import SiteFooter from '../../components/SiteFooter'
 import { SectionHeading, StudioButton, StudioPageHero } from '../../components/StudioSections'
 import { ScanSearch, Braces, Rocket } from 'lucide-react'
 
-export const metadata:Metadata={title:'How websites and AI automation work for your business | Booth Marketing',description:'A free audit, a focused prototype and an agreed implementation. Understand the cost, scope and human controls before committing.',alternates:{canonical:'/how-it-works'}}
+export const metadata = pageMetadata("/how-it-works", "How websites and AI automation work for your business", "A free audit, a focused prototype and an agreed implementation. Understand the cost, scope and human controls before committing.")
 const steps=[
  {name:'Find the opportunity',icon:ScanSearch,description:'We review the customer journey, current website, people and software involved in your biggest bottleneck. We establish what it costs in time and effort, then compare possible solutions.'},
  {name:'Test before you invest',icon:Braces,description:'If there is a worthwhile opportunity, we agree scope, costs and success measures. A focused website or workflow prototype can demonstrate how a solution would work with sample data.'},

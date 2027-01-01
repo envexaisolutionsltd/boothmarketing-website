@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/page-metadata'
 import Link from 'next/link'
 import { ArrowUpRight, CheckCircle2, Globe2, Workflow } from 'lucide-react'
 import SiteHeader from '../components/SiteHeader'
@@ -9,11 +9,7 @@ import { ObjectionFAQ } from '../components/BuyerStory'
 import GrowthDiagnostic from '../components/GrowthDiagnostic'
 import AutomationROICalculator from '../components/AutomationROICalculator'
 
-export const metadata: Metadata = {
- title: 'Conversion websites & AI automation for UK service businesses | Booth Marketing',
- description: 'More enquiries. Less admin. Booth Marketing builds conversion-focused websites and practical connected workflows for growing service businesses.',
- alternates:{canonical:'/'},
-}
+export const metadata = pageMetadata("/", "Conversion websites & AI automation for UK service businesses", "More enquiries. Less admin. Booth Marketing builds conversion-focused websites and practical connected workflows for growing service businesses.")
 export default function Page(){
  return <div className="booth-public booth-studio"><SiteHeader/><main id="main-content">
   <section className="studio-hero growth-hero"><div className="studio-shell studio-hero-grid">

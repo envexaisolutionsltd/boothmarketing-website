@@ -1,15 +1,14 @@
 import { headers } from 'next/headers'
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/page-metadata'
 import { boothMarketingPublic as company } from '@/lib/public-company'
 
 export async function generateMetadata(): Promise<Metadata> {
   const host = (await headers()).get('host')?.split(':')[0].toLowerCase()
-  const isAlpha = host === 'alpha.boothmarketing.co.uk'
+  const isAlpha = host === 'alpha.boothmarketing.co.uk' || process.env.NEXT_PUBLIC_BOOTH_PREVIEW === 'true' || process.env.VERCEL_ENV === 'preview'
   return {
-    title: 'Booth Marketing | Company & Service Information',
-    description: "Public information about Booth Marketing's website and AI automation services for growing UK service businesses and how to start an enquiry.",
+    ...pageMetadata('/agent-info','Company & service information',"Public information about Booth Marketing's website and AI automation services for growing UK service businesses and how to start an enquiry."),
     robots: { index: !isAlpha, follow: !isAlpha },
-    alternates: { canonical: '/agent-info' },
   }
 }
 
