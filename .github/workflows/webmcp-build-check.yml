@@ -33,3 +33,22 @@ jobs:
         run: npm run build
       - name: Rendered preview metadata
         run: python3 scripts/metadata-check.py --preview
+
+  dependency-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Check lockfile vulnerabilities
+        run: npm audit --audit-level=high --json > dependency-audit.json
+      - name: Upload dependency audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-audit
+          path: dependency-audit.json
+          if-no-files-found: error
