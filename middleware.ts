@@ -18,7 +18,7 @@ export async function middleware(request: NextRequest) {
     if (pathname === '/api' || pathname.startsWith('/api/') || pathname === '/admin' || pathname.startsWith('/admin/') || !['GET','HEAD'].includes(request.method)) {
       return NextResponse.json({ error: 'Not available in the design preview. No data was submitted.' }, { status: 403, headers })
     }
-    const publicPages = new Set(['/', '/websites', '/what-we-automate', '/prototypes', '/how-it-works', '/about', '/agent-info', '/guides/what-to-automate-first', '/work', '/work/northstead-commercial-risk', '/work/graft-haus-gym', '/work/purple-door-leeds', '/automation-audit', '/book', '/faq', '/privacy', '/terms', '/robots.txt', '/sitemap.xml', '/booth-marketing-logo.png', '/growth-social.png', '/booth-marketing-mark.svg'])
+    const publicPages = new Set(['/', '/websites', '/what-we-automate', '/prototypes', '/how-it-works', '/about', '/agent-info', '/guides/what-to-automate-first', '/guides/website-not-generating-enquiries', '/work', '/work/northstead-commercial-risk', '/work/graft-haus-gym', '/work/purple-door-leeds', '/automation-audit', '/book', '/faq', '/privacy', '/terms', '/robots.txt', '/sitemap.xml', '/booth-marketing-logo.png', '/growth-social.png', '/booth-marketing-mark.svg'])
     const publicAsset = pathname.startsWith('/_next/static/') || ['/work/northstead.png','/work/graft-haus.png','/work/purple-door.png'].includes(pathname)
     if (!publicPages.has(pathname) && !publicAsset) return new NextResponse('Not available in the design preview.', { status: 404, headers })
     const response = NextResponse.next()

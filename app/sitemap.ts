@@ -14,6 +14,7 @@ return [
 {url:publicUrls.howItWorks,lastModified:updated,changeFrequency:'monthly',priority:.8},
 {url:publicUrls.faq,lastModified:updated,changeFrequency:'monthly',priority:.5},
 {url:publicUrls.firstAutomationGuide,changeFrequency:'monthly',priority:.5},
+{url:publicUrls.websiteEnquiryGuide,lastModified:new Date('2027-01-01T00:00:00.000Z'),changeFrequency:'monthly',priority:.5},
 {url:publicUrls.agentInfo,changeFrequency:'monthly',priority:.3},
 {url:publicUrls.privacy,lastModified:updated,changeFrequency:'yearly',priority:.2},
 {url:publicUrls.terms,lastModified:updated,changeFrequency:'yearly',priority:.2},

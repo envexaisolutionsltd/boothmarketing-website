@@ -3,7 +3,7 @@ More enquiries. Less admin. Conversion websites and AI automation for establishe
 
 Brand, customer and implementation direction: [Brand strategy](BRAND_STRATEGY.md), [Persona](PERSONA.md), [Website strategy](WEBSITE_STRATEGY.md), [Design system](DESIGN-SPEC.md), [Implementation plan](IMPLEMENTATION_PLAN.md).
 
-Public routes: /, /websites, /what-we-automate, /work (independent concepts), /how-it-works, /faq, /automation-audit, /book, privacy and terms. The free growth audit uses the existing lead API and private lead tracking. The diagnostic and calculator run locally in the browser. Concept work and simulations are disclosed and are not client results.
+Public routes: /, /websites, /what-we-automate, /work (independent concepts), /how-it-works, /faq, /automation-audit, /book, /agent-info, /guides/what-to-automate-first, /guides/website-not-generating-enquiries, privacy and terms. The free growth audit uses the existing lead API and private lead tracking. The diagnostic and calculator run locally in the browser. Concept work and simulations are disclosed and are not client results.
 
 Next.js 15 App Router, React 19, TypeScript, Tailwind CSS, Lucide, PostgreSQL and Vercel. Keep credentials in deployment environment variables, never in Git. Existing database and booking contracts are unchanged.
 

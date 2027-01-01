@@ -50,6 +50,7 @@ export default function AgentInfoPage() {
           <article className="growth-service"><h3><Link href="/work">Website design concepts</Link></h3><p>See how the approach can be applied to commercial insurance, fitness and hospitality.</p></article>
           <article className="growth-service"><h3><Link href="/#workflow-demo">Interactive workflow example</Link></h3><p>See how an enquiry can move through an AI-assisted workflow with a person retaining oversight.</p></article>
           <article className="growth-service"><h3><Link href="/guides/what-to-automate-first">What to automate first</Link></h3><p>A practical guide to choosing a workflow, estimating time saved and testing a focused improvement.</p></article>
+          <article className="growth-service"><h3><Link href="/guides/website-not-generating-enquiries">Why website enquiries are low</Link></h3><p>Identify whether traffic, positioning, mobile usability or follow-up is the bottleneck.</p></article>
           <article className="growth-service"><h3><Link href="/faq">Costs, compatibility and safeguards</Link></h3><p>Read practical answers about implementation, ongoing costs, ownership and human oversight.</p></article>
           <article className="growth-service"><h3><Link href="/how-it-works#about">About Booth Marketing</Link></h3><p>Read about the business, its founder-led approach and how it works with UK service businesses.</p></article>
         </div>
