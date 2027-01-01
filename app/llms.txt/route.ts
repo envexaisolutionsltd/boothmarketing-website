@@ -25,6 +25,7 @@ export function GET(request: Request) {
     `- How it works: ${publicUrls.howItWorks}`,
     
     `- Frequently asked questions: ${publicUrls.faq}`,
+    `- Guide: What to automate first: ${publicUrls.firstAutomationGuide}`,
     `- Agent information: ${publicUrls.agentInfo}`,
     `- Machine-readable company data: ${publicUrls.companyApi}`,
     `- Sitemap: ${publicUrls.sitemap}`,

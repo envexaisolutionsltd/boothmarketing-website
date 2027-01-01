@@ -13,6 +13,7 @@ return [
 {url:publicUrls.automationAudit,lastModified:updated,changeFrequency:'monthly',priority:.95},
 {url:publicUrls.howItWorks,lastModified:updated,changeFrequency:'monthly',priority:.8},
 {url:publicUrls.faq,lastModified:updated,changeFrequency:'monthly',priority:.5},
+{url:publicUrls.firstAutomationGuide,changeFrequency:'monthly',priority:.5},
 {url:publicUrls.agentInfo,changeFrequency:'monthly',priority:.3},
 {url:publicUrls.privacy,lastModified:updated,changeFrequency:'yearly',priority:.2},
 {url:publicUrls.terms,lastModified:updated,changeFrequency:'yearly',priority:.2},
