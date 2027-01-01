@@ -16,9 +16,9 @@ export default function Page(){
    <div className="studio-hero-copy">
     <p className="studio-eyebrow"><span className="studio-red-dot"/>Websites & AI automation for service businesses</p>
     <h1>More enquiries.<br/><em>Less admin.</em></h1>
-    <p className="studio-lead">Your business deserves a website that earns confidence and systems that keep opportunities moving. We build both, so your team can focus on the work that matters.</p>
+    <p className="studio-lead">We help UK service businesses turn more of their existing interest into enquiries and keep those enquiries moving, with clearer websites and connected follow-ups.</p>
     <div className="studio-actions"><StudioButton href="/automation-audit">Request a free growth audit</StudioButton></div>
-    <p className="studio-hero-note"><CheckCircle2 size={15}/> Start with one problem. No obligation to rebuild.</p>
+    <p className="studio-hero-note"><CheckCircle2 size={15}/> Start with one problem. Keep the systems that work for you.</p>
    </div><div className="studio-demo-anchor" id="workflow-demo"><WorkflowDemo/></div>
   </div><div className="studio-shell growth-journey" aria-label="The customer journey"><span>Visit</span><span>Enquire</span><span>Follow up</span><span>Win work</span></div></section>
   <section className="studio-section"><div className="studio-shell">
@@ -48,6 +48,6 @@ export default function Page(){
    ].map(([title,copy])=><article key={title} className="studio-detail-card"><h3>{title}</h3><p>{copy}</p></article>)}</div>
   </div></section>
   <section className="studio-section" id="questions"><div className="studio-shell"><SectionHeading eyebrow="Common questions" title="Before you commit." link={{href:'/faq',label:'All FAQs'}}/><ObjectionFAQ compact/></div></section>
-  <section className="studio-section studio-final"><div className="studio-shell studio-final-grid"><h2>Build a business that is easier to buy from.</h2><div><p>Tell us where your business is getting stuck. We will help identify what is worth improving first.</p><StudioButton href="/automation-audit">Request a free growth audit</StudioButton></div></div></section>
+  <section className="studio-section studio-final"><div className="studio-shell studio-final-grid"><h2>Build a business that is easier to buy from.</h2><div><p>Show us where enquiries or follow-ups are getting stuck. We will help identify one improvement worth making first.</p><StudioButton href="/automation-audit">Request a free growth audit</StudioButton></div></div></section>
  </main><SiteFooter/></div>
 }
