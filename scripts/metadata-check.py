@@ -8,7 +8,7 @@ BASE = 'https://www.boothmarketing.co.uk'
 PREVIEW = '--preview' in sys.argv
 ROUTES = ['/', '/websites', '/what-we-automate', '/automation-audit',
           '/how-it-works', '/faq', '/work', '/work/northstead-commercial-risk',
-          '/work/graft-haus-gym', '/work/purple-door-leeds', '/privacy', '/terms', '/book', '/guides/what-to-automate-first']
+          '/work/graft-haus-gym', '/work/purple-door-leeds', '/privacy', '/terms', '/book', '/guides/what-to-automate-first', '/guides/website-not-generating-enquiries']
 class Head(HTMLParser):
     def __init__(self):
         super().__init__(); self.title=''; self.in_title=False; self.meta={}; self.links={}

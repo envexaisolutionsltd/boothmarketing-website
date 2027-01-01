@@ -46,7 +46,7 @@ export default function FirstAutomationGuide() {
             <section className="space-y-3">
               <h2 className="text-2xl font-semibold">When not to automate yet</h2>
               <p>If your team cannot agree how the task should work, if the task rarely occurs, or if an existing feature already solves the issue, fix that first. Automation should support a sensible process, not multiply the problems in a broken one.</p>
-              <p>See our <Link className="underline" href="/faq">answers about implementation, costs and safeguards</Link> or learn <Link className="underline" href="/how-it-works">how we scope a project</Link>.</p>
+              <p>See our <Link className="underline" href="/faq">answers about implementation, costs and safeguards</Link> or <Link className="underline" href="/guides/website-not-generating-enquiries">diagnose why your website is not generating enquiries</Link>, or learn <Link className="underline" href="/how-it-works">how we scope a project</Link>.</p>
             </section>
           </div>
         </div>
