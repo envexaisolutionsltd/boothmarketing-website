@@ -7,7 +7,7 @@ import { ScanSearch, Braces, Rocket } from 'lucide-react'
 export const metadata = pageMetadata("/how-it-works", "How websites and AI automation work for your business", "A free audit, a focused prototype and an agreed implementation. Understand the cost, scope and human controls before committing.")
 const steps=[
  {name:'Find the opportunity',icon:ScanSearch,description:'We review the customer journey, current website, people and software involved in your biggest bottleneck. We establish what it costs in time and effort, then compare possible solutions.'},
- {name:'Test before you invest',icon:Braces,description:'If there is a worthwhile opportunity, we agree scope, costs and success measures. A focused website or workflow prototype can demonstrate how a solution would work with sample data.'},
+ {name:'Test before you invest',icon:Braces,description:'If there is a worthwhile opportunity, we agree the scope, build cost, expected running costs and success measures before paid work starts. A focused prototype can demonstrate how the solution would work with sample data.'},
  {name:'Build and hand over',icon:Rocket,description:'We implement the agreed website or workflow, test important paths, document ownership and agree how your team will use it. Ongoing monitoring and support can be scoped separately.'},
 ] as const
 export default function ApproachPage(){return <div className="booth-public booth-studio"><SiteHeader/><main id="main-content">

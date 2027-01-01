@@ -13,8 +13,8 @@ export const objectionGroups = [
   {q:'Is my business too small for AI?',a:'The important factors are workload, the value of improving a process and implementation cost. If the likely benefit is too small, we will recommend starting elsewhere.'},
  ]},
  {title:'Costs and implementation',questions:[
-  {q:'How much does this cost?',a:'The initial audit is free. A build is priced according to workflow complexity, integrations and support needs. Scope, costs and expected running costs are agreed before paid work starts.'},
-  {q:'How do I know the investment will be worth it?',a:'We establish a baseline such as handling time or follow-up completion, then compare the proposed workflow against it, taking software and maintenance costs into account. Savings and revenue are not guaranteed.'},
+  {q:'How much does this cost?',a:'The initial audit is free, with no commitment to a build. We price the agreed website or workflow around its scope, complexity and support needs. Before paid work starts, we explain the build cost, expected running costs and any optional support separately.'},
+  {q:'How do I know the investment will be worth it?',a:'We establish a baseline, such as handling time or follow-up completion, and compare the proposed improvement with its cost. If the case for a project is not strong enough, we can discuss a smaller scope or recommend not proceeding. Savings and revenue are not guaranteed.'},
   {q:'How long will implementation take?',a:'This depends on the workflow, existing systems, data access and testing needs. We agree a timetable after discovery. Starting with one process can make implementation more manageable.'},
   {q:'Could I just hire another person instead?',a:'Sometimes hiring is the right answer. We compare the work and the costs. People are best suited to relationships and complex decisions; repeatable preparation and routing may be suitable for automation.'},
  ]},
