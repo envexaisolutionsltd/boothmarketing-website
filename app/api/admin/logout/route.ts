@@ -9,5 +9,6 @@ export async function POST(request: Request) {
     maxAge: 0,
     path: '/',
   })
+  response.headers.append('Set-Cookie','booth_admin_session=; Path=/admin; Max-Age=0; HttpOnly; SameSite=Strict'+(process.env.NODE_ENV==='production'?'; Secure':''))
   return response
 }

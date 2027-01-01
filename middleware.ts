@@ -2,30 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import maintenance from './lib/maintenance-config.json'
 import { maintenanceResponse } from './lib/maintenance'
 
-const encoder = new TextEncoder()
+import { validSession } from './lib/admin-auth'
+
 const ALPHA_PAGE = '/alpha-preview'
-
-async function validSession(token: string | undefined, secret: string | undefined) {
-  if (!token || !secret) return false
-  const parts = token.split('.')
-  if (parts.length !== 3 || parts[0] !== 'authenticated') return false
-
-  const expiresAt = Number(parts[1])
-  if (!Number.isFinite(expiresAt) || expiresAt <= Math.floor(Date.now() / 1000)) return false
-
-  const payload = `${parts[0]}.${parts[1]}`
-  const key = await crypto.subtle.importKey(
-    'raw',
-    encoder.encode(secret),
-    { name: 'HMAC', hash: 'SHA-256' },
-    false,
-    ['verify']
-  )
-
-  const signature = new Uint8Array(parts[2].match(/.{1,2}/g)?.map((byte) => parseInt(byte, 16)) || [])
-  if (signature.length !== 32) return false
-  return crypto.subtle.verify('HMAC', key, signature, encoder.encode(payload))
-}
 
 export async function middleware(request: NextRequest) {
   const { pathname, hostname } = request.nextUrl
@@ -68,7 +47,9 @@ export async function middleware(request: NextRequest) {
     return new NextResponse('Not found', { status: 404 })
   }
 
-  if (!pathname.startsWith('/admin') || pathname.startsWith('/admin/login')) {
+  const adminApi = pathname === '/api/admin' || pathname.startsWith('/api/admin/')
+  const adminPage = pathname === '/admin' || pathname.startsWith('/admin/')
+  if ((!adminPage && !adminApi) || pathname === '/admin/login' || pathname === '/api/admin/login') {
     const response = NextResponse.next()
     if (isAlpha) response.headers.set('X-Robots-Tag', 'noindex, nofollow')
     return response
@@ -78,6 +59,7 @@ export async function middleware(request: NextRequest) {
   const authenticated = await validSession(token, process.env.ADMIN_PASSWORD)
 
   if (!authenticated) {
+    if (adminApi) return NextResponse.json({error:'Unauthorised'},{status:401,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'}})
     const response = NextResponse.redirect(new URL('/admin/login', request.url))
     response.cookies.delete('booth_admin_session')
     if (isAlpha) response.headers.set('X-Robots-Tag', 'noindex, nofollow')
@@ -85,7 +67,8 @@ export async function middleware(request: NextRequest) {
   }
 
   const response = NextResponse.next()
-  if (isAlpha) response.headers.set('X-Robots-Tag', 'noindex, nofollow')
+  response.headers.set('Cache-Control','no-store')
+  response.headers.set('X-Robots-Tag','noindex, nofollow')
   return response
 }
 

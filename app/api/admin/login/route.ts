@@ -26,7 +26,8 @@ export async function POST(request: Request) {
     const expiresAt = Math.floor(Date.now() / 1000) + maxAge
     const token = await signSession(adminPassword, expiresAt)
     const response = NextResponse.json({ success: true },{headers:{'Cache-Control':'no-store'}})
-    response.cookies.set('booth_admin_session', token, {httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'strict',maxAge,path:'/admin'})
+    response.cookies.set('booth_admin_session', token, {httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'strict',maxAge,path:'/'})
+    response.headers.append('Set-Cookie','booth_admin_session=; Path=/admin; Max-Age=0; HttpOnly; SameSite=Strict'+(process.env.NODE_ENV==='production'?'; Secure':''))
     return response
   } catch { return NextResponse.json({ error: 'Invalid request' }, { status: 400,headers:{'Cache-Control':'no-store'} }) }
 }
