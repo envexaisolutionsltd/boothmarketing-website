@@ -16,9 +16,9 @@ export default function Page(){
    <div className="studio-hero-copy">
     <p className="studio-eyebrow"><span className="studio-red-dot"/>Websites & AI automation for service businesses</p>
     <h1>More enquiries.<br/><em>Less admin.</em></h1>
-    <p className="studio-lead">We help UK service businesses turn more of their existing interest into enquiries and keep those enquiries moving, with clearer websites and connected follow-ups.</p>
+    <p className="studio-lead">We help UK service businesses capture and follow up enquiries through websites and workflows that work together.</p>
     <div className="studio-actions"><StudioButton href="/automation-audit">Request a free growth audit</StudioButton></div>
-    <p className="studio-hero-note"><CheckCircle2 size={15}/> Start with one problem. Keep the systems that work for you.</p>
+    <p className="studio-hero-note"><CheckCircle2 size={15}/> Keep the systems that work. Start with one problem.</p>
    </div><div className="studio-demo-anchor" id="workflow-demo"><WorkflowDemo/></div>
   </div><div className="studio-shell growth-journey" aria-label="The customer journey"><span>Visit</span><span>Enquire</span><span>Follow up</span><span>Win work</span></div></section>
   <section className="studio-section"><div className="studio-shell">
