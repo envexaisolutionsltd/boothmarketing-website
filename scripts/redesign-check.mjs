@@ -11,6 +11,8 @@ const configs=[
  {name:'buyer-focused preview',env:'preview',branch:'content/buyer-focused-messaging',expected:'true'},
  {name:'buyer-focused production',env:'production',branch:'content/buyer-focused-messaging',expected:'false'},
  {name:'lean preview',env:'preview',branch:'content/streamlined-buyer-journey',expected:'true'},
+ {name:'brand preview',env:'preview',branch:'redesign/brand-growth-2027',expected:'true'},
+ {name:'brand production',env:'production',branch:'redesign/brand-growth-2027',expected:'false'},
  {name:'lean production',env:'production',branch:'content/streamlined-buyer-journey',expected:'false'}
 ]
 for(const {name,env,branch,expected} of configs){
@@ -22,7 +24,7 @@ for(const {name,env,branch,expected} of configs){
  if(expected==='false' && flag.enabled)assert.deepEqual(redirects,[],name+' must not redirect outside maintenance')
  else {
   assert.ok(redirects.some(rule=>rule.source==='/website-audit' && rule.destination==='/automation-audit'),name+' must preserve the legacy audit redirect')
-  assert.ok(redirects.some(rule=>rule.source==='/work/:path*' && rule.destination==='/what-we-automate'),name+' legacy design pages must redirect')
+  assert.ok(!redirects.some(rule=>rule.source==='/work/:path*'||rule.source==='/websites'),name+' website and portfolio must be accessible')
   assert.ok(redirects.some(rule=>rule.source==='/prototypes' && rule.destination==='/#workflow-demo'),name+' demo should be consolidated on homepage')
   assert.ok(redirects.some(rule=>rule.source==='/about' && rule.destination==='/how-it-works#about'),name+' about page should be consolidated into process')
  }
@@ -38,8 +40,8 @@ for(const p of ['app/page.tsx','app/what-we-automate/page.tsx','app/how-it-works
  const s=read(p);assert.ok(s.includes('SiteHeader')&&s.includes('SiteFooter')&&s.includes('id="main-content"'),p+' must use shared navigation')
 }
 assert.ok(read('components/WorkflowDemo.tsx').includes('Simulation complete. No data sent.'))
-assert.ok(!/\/work|\/prototypes|\/about|\/book/.test(read('components/SiteHeader.tsx')+read('components/SiteFooter.tsx')), 'Navigation should not advertise retired or secondary pages')
-assert.ok(!/publicUrls\.(prototypes|work|about)/.test(read('app/sitemap.ts')), 'Sitemap should not list retired pages')
+assert.ok(/\/work/.test(read('components/SiteHeader.tsx')) && /\/websites/.test(read('components/SiteHeader.tsx')), 'Navigation must expose both website and portfolio')
+assert.ok(/publicUrls\.work/.test(read('app/sitemap.ts')) && /publicUrls\.websites/.test(read('app/sitemap.ts')), 'Sitemap must expose website and portfolio')
 assert.ok(read('app/page.tsx').includes('id="workflow-demo"'))
 assert.ok(!/buyerDay|15 hours|BuyerStory\/>/.test(read('app/page.tsx')+read('components/BuyerStory.tsx')), 'Remove illustrative day and calculation')
 const buyerFacing=['app/page.tsx','app/what-we-automate/page.tsx','app/how-it-works/page.tsx','app/faq/page.tsx','components/BuyerStory.tsx','lib/buyer-messaging.ts','lib/public-company.ts']

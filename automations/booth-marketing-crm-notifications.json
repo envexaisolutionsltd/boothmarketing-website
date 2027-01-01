@@ -1,0 +1,329 @@
+{
+  "name": "Booth Marketing — CRM notification engine",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "f5489820-98d3-4391-a569-556c569129eb",
+      "name": "Manual safe test",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -900,
+        -280
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json:{mode:'DRY RUN — no network calls, no email',checks:{inboundEnquiry:true,customerAcknowledgementRequiresConsent:true,bookingConfirmation:true,prospectsExcluded:true},example:{from:'Booth Marketing <example@example.com>',to:['sample@example.com'],subject:'We received your Booth Marketing enquiry',text:'Hi Sample, thank you for contacting Booth Marketing.'}}}];"
+      },
+      "id": "42037c79-2f21-495e-a041-e48de83c6ca3",
+      "name": "Sample notification — no send",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -620,
+        -280
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "d4cd81ab-40af-4eca-9e36-9a2decd1973a",
+      "name": "Every minute — recovery",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -900,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "booth-notifications-wake",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "6069122d-5aec-46dc-98cc-665a3e07f56b",
+      "name": "Website wake webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -900,
+        200
+      ],
+      "webhookId": "359c19e0-3009-4a43-ae28-eb69df5c6c51"
+    },
+    {
+      "parameters": {
+        "jsCode": "// No secrets here. Select n8n Header Auth credentials in the HTTP nodes and webhook.\n// Keep false until the website integration has been deployed and tested.\nconst LIVE = false;\nconst BASE_URL = 'https://www.boothmarketing.co.uk';\nif (!LIVE) return [];\nif (!/^https:\\/\\//.test(BASE_URL)) throw new Error('Use an HTTPS website URL');\nreturn [{json:{api:BASE_URL.replace(/\\/$/,'')+'/api/automation/notifications'}}];"
+      },
+      "id": "99fbacdb-4d05-4c83-8b7e-944879ee4834",
+      "name": "Configuration — enable only after deployment",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -620,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.api }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({action:\"claim\"}) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "f5f6655e-e1db-425c-8bd1-77399a37cb1c",
+      "name": "Claim one queued email",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -340,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const j=$input.first().json.job;\nif (j===null) return [];\nif (!j || typeof j.id!=='string' || typeof j.leaseToken!=='string' || !j.message || !Array.isArray(j.message.to) || j.message.to.length!==1 || !j.message.from || !j.message.subject || !j.message.text) throw new Error('Invalid queue result; lease will expire');\nreturn [{json:{id:j.id,leaseToken:j.leaseToken,message:j.message}}];"
+      },
+      "id": "40a536aa-0d62-4cae-ba89-df101fd948bd",
+      "name": "Validate claimed job",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -60,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.id }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.message) }}",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "cc3b7c86-f56f-48e6-926d-93439a3b21c0",
+      "name": "Send transactional email — Resend",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const r=$input.first().json;\nconst j=$('Validate claimed job').first().json;\nconst status=Number(r.statusCode||0);\nconst providerId=typeof r.body?.id==='string'?r.body.id:'';\nconst code=typeof r.body?.name==='string'?r.body.name:'';\nlet outcome='review',error='provider HTTP '+status;\nif(status>=200 && status<300 && providerId){outcome='sent';error='';}\nelse if(!status || status===408 || status===429 || status>=500 || (status===409 && code==='concurrent_idempotent_requests')) {outcome='retry';error=status?'retryable HTTP '+status:'network or ambiguous response';}\nreturn [{json:{action:'settle',id:j.id,leaseToken:j.leaseToken,outcome,providerId,error}}];"
+      },
+      "id": "339d0e7d-e829-478d-a01a-aaed6339324d",
+      "name": "Classify delivery result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuration — enable only after deployment').first().json.api }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "1c64d73b-216a-45e2-bfab-e269f2d1d0e4",
+      "name": "Record delivery or retry",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const state=$input.first().json.state;\nif(state==='review') throw new Error('Email needs manual review in website outbox. Do not resend blindly.');\nreturn [{json:{state,success:state==='sent',retryScheduled:state==='pending'}}];"
+      },
+      "id": "6e9d4141-5649-407e-ba78-95c5dd164da8",
+      "name": "Final status",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1060,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Booth Marketing — notification worker\n1. Run **Manual safe test** (sample only).\n2. Deploy the matching website branch with the worker disabled. Configure environment variables and credentials.\n3. Select the **Booth API** Header Auth credential on Claim and Record: Authorization = Bearer <token>. Select **Resend** Header Auth on Send: Authorization = Bearer <sending key>. Select **Wake** Header Auth on webhook: X-Booth-Wake = <different secret>.\n4. Turn LIVE true and publish the workflow only after approval. The webhook receives no customer data; the scheduler recovers missed wake-ups.",
+        "height": 275,
+        "width": 780,
+        "color": 5
+      },
+      "id": "fe2527a0-d994-4f48-8571-040adc39b220",
+      "name": "Setup instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1000,
+        -580
+      ]
+    }
+  ],
+  "connections": {
+    "Manual safe test": {
+      "main": [
+        [
+          {
+            "node": "Sample notification — no send",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every minute — recovery": {
+      "main": [
+        [
+          {
+            "node": "Configuration — enable only after deployment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Website wake webhook": {
+      "main": [
+        [
+          {
+            "node": "Configuration — enable only after deployment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuration — enable only after deployment": {
+      "main": [
+        [
+          {
+            "node": "Claim one queued email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim one queued email": {
+      "main": [
+        [
+          {
+            "node": "Validate claimed job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate claimed job": {
+      "main": [
+        [
+          {
+            "node": "Send transactional email — Resend",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send transactional email — Resend": {
+      "main": [
+        [
+          {
+            "node": "Classify delivery result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify delivery result": {
+      "main": [
+        [
+          {
+            "node": "Record delivery or retry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record delivery or retry": {
+      "main": [
+        [
+          {
+            "node": "Final status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/London",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  },
+  "pinData": {}
+}

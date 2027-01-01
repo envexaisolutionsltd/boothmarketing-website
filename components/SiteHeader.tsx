@@ -5,15 +5,16 @@ import Link from 'next/link'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
 import BoothLogo from './BoothLogo'
 
-const links=[['Solutions','/what-we-automate'],['How it works','/how-it-works'],['FAQs','/faq']] as const
+const links=[['Websites','/websites'],['AI automation','/what-we-automate'],['Our work','/work'],['How it works','/how-it-works'],['FAQs','/faq']] as const
 export default function SiteHeader() {
   const path=usePathname()
   const [open,setOpen]=useState(false)
   const [alpha,setAlpha]=useState(false)
+  const [ready,setReady]=useState(false)
   const button=useRef<HTMLButtonElement>(null)
   const nav=useRef<HTMLElement>(null)
   const preview=process.env.NEXT_PUBLIC_BOOTH_PREVIEW==='true'
-  useEffect(()=>setAlpha(window.location.hostname.toLowerCase()==='alpha.boothmarketing.co.uk'),[])
+  useEffect(()=>{setAlpha(window.location.hostname.toLowerCase()==='alpha.boothmarketing.co.uk');setReady(true)},[])
   useEffect(()=>setOpen(false),[path])
   useEffect(()=>{
     if(!open) return
@@ -31,10 +32,10 @@ export default function SiteHeader() {
       <div className="studio-shell studio-header-inner">
         <BoothLogo className="studio-brand-image"/>
         <nav className="studio-nav" aria-label="Primary navigation">{links.map(([title,href])=><Link key={href} href={href} aria-current={path===href?'page':undefined}>{title}</Link>)}</nav>
-        <Link className="studio-header-cta" href="/automation-audit">Free audit <ArrowUpRight size={16}/></Link>
-        <button ref={button} type="button" className="studio-menu-toggle" aria-label={open?'Close navigation':'Open navigation'} aria-expanded={open} aria-controls="studio-mobile-nav" onClick={()=>setOpen(v=>!v)}>{open?<X size={23}/>:<Menu size={23}/>}</button>
+        <Link className="studio-header-cta" href="/automation-audit">Free growth audit <ArrowUpRight size={16}/></Link>
+        <button ref={button} type="button" className="studio-menu-toggle" aria-label={open?'Close navigation':'Open navigation'} aria-expanded={open} aria-controls="studio-mobile-nav" disabled={!ready} onClick={()=>setOpen(v=>!v)}>{open?<X size={23}/>:<Menu size={23}/>}</button>
       </div>
-      <nav ref={nav} id="studio-mobile-nav" className="studio-mobile-nav" aria-label="Mobile navigation" hidden={!open}>{links.map(([title,href])=><Link key={href} href={href} aria-current={path===href?'page':undefined} onClick={()=>setOpen(false)}>{title}<ArrowUpRight size={17}/></Link>)}<Link href="/automation-audit" className="studio-button studio-button-primary" onClick={()=>setOpen(false)}>Request a free audit <ArrowUpRight size={17}/></Link></nav>
+      <nav ref={nav} id="studio-mobile-nav" className="studio-mobile-nav" aria-label="Mobile navigation" hidden={!open}>{links.map(([title,href])=><Link key={href} href={href} aria-current={path===href?'page':undefined} onClick={()=>setOpen(false)}>{title}<ArrowUpRight size={17}/></Link>)}<Link href="/automation-audit" className="studio-button studio-button-primary" onClick={()=>setOpen(false)}>Request a free growth audit <ArrowUpRight size={17}/></Link></nav>
     </header>
   </>
 }

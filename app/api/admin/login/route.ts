@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server'
-import { clientIp, hasAllowedJsonSize, rateLimit, sameOrigin, safeText } from '@/lib/security'
+import { clientIp, readJsonObject,jsonRequestError, rateLimit, sameOrigin } from '@/lib/security'
+
+import { createHash, timingSafeEqual } from 'node:crypto'
 
 const encoder = new TextEncoder()
 
@@ -14,19 +16,19 @@ async function signSession(secret: string, expiresAt: number) {
 export async function POST(request: Request) {
   try {
     if(!sameOrigin(request)) return NextResponse.json({error:'Invalid request'},{status:403})
-    if(!hasAllowedJsonSize(request,4096)) return NextResponse.json({error:'Request too large'},{status:413})
+    const { password }=await readJsonObject(request,4096)
     const ip=clientIp(request)
-    const gate=rateLimit(`admin-login:${ip}`,8,15*60*1000)
+    const gate=await rateLimit(`admin-login:${ip}`,8,15*60*1000)
     if(!gate.ok) return NextResponse.json({error:'Too many login attempts. Try again shortly.'},{status:429,headers:{'Retry-After':String(gate.retryAfter),'Cache-Control':'no-store'}})
-    const { password } = await request.json()
     const adminPassword = process.env.ADMIN_PASSWORD
     if (!adminPassword) return NextResponse.json({ error: 'Admin login is not configured' }, { status: 503 })
-    if (safeText(password,256) !== adminPassword) return NextResponse.json({ error: 'Invalid password' }, { status: 401,headers:{'Cache-Control':'no-store'} })
+    if (typeof password!=='string'||!timingSafeEqual(createHash('sha256').update(password).digest(),createHash('sha256').update(adminPassword).digest())) return NextResponse.json({ error: 'Invalid password' }, { status: 401,headers:{'Cache-Control':'no-store'} })
     const maxAge = 60 * 60 * 8
     const expiresAt = Math.floor(Date.now() / 1000) + maxAge
     const token = await signSession(adminPassword, expiresAt)
     const response = NextResponse.json({ success: true },{headers:{'Cache-Control':'no-store'}})
-    response.cookies.set('booth_admin_session', token, {httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'strict',maxAge,path:'/admin'})
+    response.cookies.set('booth_admin_session', token, {httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'strict',maxAge,path:'/'})
+    response.headers.append('Set-Cookie','booth_admin_session=; Path=/admin; Max-Age=0; HttpOnly; SameSite=Strict'+(process.env.NODE_ENV==='production'?'; Secure':''))
     return response
-  } catch { return NextResponse.json({ error: 'Invalid request' }, { status: 400,headers:{'Cache-Control':'no-store'} }) }
+  } catch (error) { return jsonRequestError(error)??NextResponse.json({ error: 'Login temporarily unavailable' }, { status: 503,headers:{'Cache-Control':'no-store'} }) }
 }

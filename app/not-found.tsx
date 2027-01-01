@@ -7,6 +7,7 @@ import SiteFooter from '@/components/SiteFooter'
 export const metadata: Metadata = {
   title: '404 | Booth Marketing',
   description: 'The page you were looking for could not be found.',
+  robots: { index: false, follow: true },
 }
 
 export default function NotFound(){

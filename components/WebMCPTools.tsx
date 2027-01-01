@@ -74,7 +74,7 @@ export default function WebMCPTools() {
       {
         name: 'recommend_booth_marketing_service',
         title: 'Recommend a Booth Marketing service',
-        description: 'Recommend a current AI automation service using only information the prospect supplies. Read-only; this tool does not inspect systems or make an operational diagnosis.',
+        description: 'Recommend a current website or AI automation service using only information the prospect supplies. Read-only; this tool does not inspect systems or make an operational diagnosis.',
         inputSchema: {
           type: 'object',
           additionalProperties: false,
@@ -91,19 +91,20 @@ export default function WebMCPTools() {
           const need = `${str(input.current_problem)} ${str(input.primary_goal)} ${str(input.additional_context)}`.toLowerCase()
           const prototype = /prototype|demonstrat|proof of concept|test an idea/.test(need)
           const implementation = /implement|connect systems|build|deploy|integrat/.test(need)
-          const service = prototype
+          const website = /website|landing page|web design|mobile experience/.test(need)
+          const service = website ? company.primaryServices[3] : prototype
             ? company.primaryServices[1]
             : implementation
               ? company.primaryServices[2]
               : company.primaryServices[0]
           return {
             recommended_service: service.name,
-            reason: prototype
+            reason: website ? 'The supplied need points to reviewing the website and buyer journey.' : prototype
               ? 'The supplied need is to see a proposed workflow demonstrated before a larger implementation.'
               : implementation
                 ? 'The supplied need is to implement or connect a practical business workflow.'
                 : 'The supplied information points to identifying and prioritising an automation opportunity first.',
-            suggested_next_step: 'Request an Automation Audit so Booth Marketing can understand the process and decide what may be worth exploring.',
+            suggested_next_step: 'Request a free growth audit so Booth Marketing can understand the website or process and identify what may be worth improving.',
             limitation: 'This recommendation uses only the information supplied. No process, system or workflow has been inspected.',
           }
         },

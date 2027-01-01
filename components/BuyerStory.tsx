@@ -4,7 +4,7 @@ import { SectionHeading } from './StudioSections'
 
 type FAQProps={groups?:typeof objectionGroups;compact?:boolean}
 export function ObjectionFAQ({groups=objectionGroups,compact=false}:FAQProps){
- return <div className="buyer-faq-groups">{groups.map(group=><section key={group.title} className="buyer-faq-group">{!compact&&<h3>{group.title}</h3>}<div>{(compact?group.questions.slice(0,1):group.questions).map(item=><details className="buyer-faq" key={item.q}><summary><span>{item.q}</span><span className="buyer-faq-plus" aria-hidden="true">+</span></summary><p>{item.a}</p></details>)}</div></section>)}</div>
+ return <div className="buyer-faq-groups">{groups.map(group=><section key={group.title} className="buyer-faq-group">{!compact&&<h3>{group.title}</h3>}<div>{(compact?group.questions.slice(0,1):group.questions).map(item=><details name="booth-faq" className="buyer-faq" key={item.q}><summary><span>{item.q}</span><span className="buyer-faq-plus" aria-hidden="true">+</span></summary><p>{item.a}</p></details>)}</div></section>)}</div>
 }
 
 export function WhyAI(){
