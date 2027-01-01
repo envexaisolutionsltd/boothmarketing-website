@@ -1,3 +1,4 @@
+import { BOOKING_DURATION_MINUTES } from './booking-calendar'
 import { db } from './db'
 import type { TransactionSql } from 'postgres'
 
@@ -24,7 +25,7 @@ export function enquiryNotices(lead:{id:string;name:string;email:string;company:
 export function bookingNotices(b:{id:string;name:string;email:string;date:string;time:string}):Notice[]{
  const c=notificationConfig();if(!c.enabled||c.isolated)return []
  const when=b.date+' at '+b.time+' (UK time)'
- const notices:Notice[]=[{id:'booking-'+b.id+'-customer',message:{from:c.from,to:[b.email],subject:'Your Booth Marketing call is booked',text:`Hi ${b.name},\n\nYour call is confirmed for ${when}. We look forward to speaking with you.\n\nBooth Marketing`}}]
+ const notices:Notice[]=[{id:'booking-'+b.id+'-customer',message:{from:c.from,to:[b.email],subject:'Your Booth Marketing call is booked',text:`Hi ${b.name},\n\nYour ${BOOKING_DURATION_MINUTES}-minute call is confirmed for ${when}. We look forward to speaking with you.\n\nBooth Marketing`}}]
  if(c.internal)notices.push({id:'booking-'+b.id+'-internal',message:{from:c.from,to:[c.internal],subject:'New Booth Marketing booking',text:`A call was booked for ${when}. Review the private calendar: https://www.boothmarketing.co.uk/admin/bookings`}})
  return notices
 }
