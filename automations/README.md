@@ -1,24 +1,23 @@
-# Booth Marketing CRM notifications — n8n
-## Import and configure
-1. Import `booth-marketing-crm-notifications.json` into n8n. It is inactive and the manual trigger is always a no-send demonstration. No keys or live data are embedded.
-2. Review and deploy the matching website code (after explicit approval and staging database testing). The worker defaults disabled.
-3. Configure the website's **server-side** environment variables (production only, not shared preview):
-   - `BOOTH_NOTIFICATIONS_ENABLED=false` initially; set true when ready.
-   - `BOOTH_N8N_TOKEN`: generate a random 32+ character secret; never put it into client-side or NEXT_PUBLIC variables.
-   - `BOOTH_NOTIFICATION_FROM`: verified Resend sender, e.g. `Booth Marketing <bookings@boothmarketing.co.uk>` if verified.
-   - `BOOTH_NOTIFICATION_EMAIL`: your actual internal notification inbox.
-   - Optional instant wake: `BOOTH_N8N_WAKE_URL` = production HTTPS webhook URL from the n8n Website wake webhook node; `BOOTH_N8N_WAKE_SECRET` = distinct random secret matching its Header Auth credential.
-4. Create three Header Auth credentials in n8n:
-   - **Booth API**: name `Authorization`, value `Bearer <BOOTH_N8N_TOKEN>`. Select on Claim and Record nodes.
-   - **Resend**: name `Authorization`, value `Bearer <Resend sending-only API key>`. Select on Send node.
-   - **Wake**: name `X-Booth-Wake`, value `<BOOTH_N8N_WAKE_SECRET>`. Select on Website wake webhook (required by node even if website wake is not used).
-5. Run Manual safe test. This checks the sample path only. Separately test the full workflow against an **isolated test website/database** and authorised test email recipients. Change BASE_URL in Configuration for the isolated test. Current design preview blocks API and admin calls intentionally, so it cannot serve as the integration test environment.
-6. Set LIVE = true in Configuration only after production release, credentials and isolated tests are verified. Publish/activate workflow, enable website worker and redeploy the environment change. The scheduler runs once per minute; optional webhook wakes it sooner. New submissions are queued after the feature is enabled; past records are not backfilled. No customer outreach, cold email, or AI node is used.
-## Flow
-The database writes the lead or booking and its notification jobs in one transaction. n8n claims one job using an expiring lease, sends via Resend with the job ID as its idempotency key, then acknowledges success or schedules retry. Each event can create a customer message (requested contact only for enquiries) and an internal notification. Existing booking confirmation delivery is replaced ONLY when the worker is enabled, so both systems do not send duplicate confirmations. Prospects never enter this queue. Customer confirmations are service messages, not marketing sequences.
-## Failure and operational notes
-- At most 5 attempts and a 23-hour automatic retry window. Retriable failures wait at least two minutes; an abandoned lease expires after five minutes. Permanent/ambiguous expired failures move to review rather than being resent.
-- Provider acceptance is not proof of inbox delivery. Resend idempotency is limited to 24 hours; do not manually reset jobs without checking provider history. No unbounded automatic retries. One job per scheduled run; instant wake also claims at most one, so sustained bursts may queue.
-- n8n saved execution data is disabled for this workflow; review your instance retention and provider settings before handling actual contact information. Email provider gets only the queued message. No API exposes the full CRM; don't place credentials in the JSON.
-- Review queue state from the private admin settings screen. Disable website feature and n8n workflow if needed; pending jobs stay queued until re-enabled and within the retry window. For existing bookings, disabling returns to the legacy delivery path for newly created bookings.
-- Tested structure and code contracts locally, not imported or executed on your n8n server. The full DB/Resend flow needs live isolated testing and verified credentials.
+# Booth Marketing automations
+
+## Website-native notifications (current)
+
+The imported n8n notification workflow is retired. Leave it unpublished. Its old claim/settle endpoint is removed; no Booth API token, webhook secret, or n8n Resend credential is needed.
+
+The site queues transactional notices in the same database transaction as a new enquiry or booking. After the successful response, the server processes up to three due jobs directly through Resend. The outbox preserves jobs across request failures with leased claims, delayed retries, a five-attempt cap and a conservative 23-hour expiry for the provider's idempotency window. No historical backfill or prospect outreach takes place.
+
+### Release configuration
+- Reuse server-only `RESEND_API_KEY` and `RESEND_FROM_EMAIL` (or override sender with `BOOTH_NOTIFICATION_FROM`). Verify sender and sending permission before enabling.
+- Use the existing `BOOKING_NOTIFICATION_EMAIL` or override it with `BOOTH_NOTIFICATION_EMAIL` for internal alerts. If not configured or invalid, internal messages are not queued; CRM entries and eligible customer confirmations still work.
+- `BOOTH_NOTIFICATIONS_ENABLED=true` enables the native queue. Leave disabled until release verification; legacy booking emails remain unchanged when disabled.
+- Admin Settings shows queue counts and a **Process pending emails** control. It processes only due jobs in bounded batches; jobs requiring review cannot be automatically reset.
+- Immediate processing is best-effort, so pending jobs can be recovered either during new website submissions or manually from Settings. A retry is eligible two minutes later. If the site is quiet, the manual process is necessary unless a scheduler is configured.
+- Optional independently scheduled recovery: configure a server-only random 32+ character `CRON_SECRET` and a hosting schedule that invokes GET `/api/cron/notifications` using the Bearer secret. For timely recovery, choose a plan-supported interval well below 23 hours (e.g. every five minutes if supported). This branch does not add a schedule or provision a secret.
+- Sent/accepted is provider acceptance, not proof of inbox delivery. Review provider history before arranging any replacement message. No retry after the idempotency window.
+- Design preview and alpha must remain isolated from real submissions and delivery. Test in a separate DB with a controlled recipient before enabling production.
+- The provider response classifier and request construction are tested with mock requests; no actual email was sent.
+
+Reserve n8n for future prospect research and qualification workflows, not CRM transaction processing.
+
+## Archived n8n workflow
+`booth-marketing-crm-notifications.json` is retained only as a record of the previous implementation. Do not enable it. Credentials created for it can be removed from n8n if they are not reused elsewhere.

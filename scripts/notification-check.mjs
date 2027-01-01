@@ -1,30 +1,37 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import { classifyDelivery,deliverNotice } from '../lib/notification-delivery.ts'
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8')
-const w=JSON.parse(read('automations/booth-marketing-crm-notifications.json'))
-assert.equal(w.active,false)
-const nodes=Object.fromEntries(w.nodes.map(n=>[n.name,n]))
-for(const n of w.nodes)if(n.type.endsWith('.code'))new Function(n.parameters.jsCode)
-for(const [from,outputs] of Object.entries(w.connections)){
- assert(nodes[from]);for(const lane of outputs.main)for(const e of lane)assert(nodes[e.node])
+assert.equal(classifyDelivery(200,{id:'abc'}).outcome,'sent')
+assert.equal(classifyDelivery(200,{}).outcome,'retry')
+assert.equal(classifyDelivery(429,{}).outcome,'retry')
+assert.equal(classifyDelivery(500,{}).outcome,'retry')
+assert.equal(classifyDelivery(400,{}).outcome,'review')
+assert.equal(classifyDelivery(409,{name:'invalid_idempotent_request'}).outcome,'review')
+assert.equal(classifyDelivery(409,{name:'concurrent_idempotent_requests'}).outcome,'retry')
+const job={id:'enquiry-aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee-customer',message:{from:'Example <hello@example.com>',to:['sample@example.com'],subject:'Hello',text:'Test'}}
+let calls=0
+const mocked=async(url,init)=>{
+ calls++
+ assert.equal(url,'https://api.resend.com/emails')
+ assert.equal(init.headers.Authorization,'Bearer synthetic-key')
+ assert.equal(init.headers['Idempotency-Key'],job.id)
+ assert.deepEqual(JSON.parse(init.body),job.message)
+ return new Response(JSON.stringify({id:'sample-id'}),{status:200})
 }
-const code=(name)=>nodes[name].parameters.jsCode
-assert.equal(new Function(code('Sample notification — no send'))()[0].json.mode,'DRY RUN — no network calls, no email')
-assert.deepEqual(new Function(code('Configuration — enable only after deployment'))(),[])
-assert.deepEqual(new Function('$input',code('Validate claimed job'))({first:()=>({json:{job:null}})}),[])
-const run=(response)=>new Function('$input','$',code('Classify delivery result'))({first:()=>({json:response})},()=>({first:()=>({json:{id:'sample',leaseToken:'sample'}})}))[0].json
-assert.equal(run({statusCode:200,body:{id:'abc'}}).outcome,'sent')
-assert.equal(run({statusCode:429,body:{}}).outcome,'retry')
-assert.equal(run({statusCode:500,body:{}}).outcome,'retry')
-assert.equal(run({error:'connection lost'}).outcome,'retry')
-assert.equal(run({statusCode:400,body:{}}).outcome,'review')
-assert.equal(run({statusCode:409,body:{name:'invalid_idempotent_request'}}).outcome,'review')
-assert.equal(run({statusCode:409,body:{name:'concurrent_idempotent_requests'}}).outcome,'retry')
-assert.equal(nodes['Website wake webhook'].parameters.authentication,'headerAuth')
-assert.equal(nodes['Send transactional email — Resend'].parameters.headerParameters.parameters[0].name,'Idempotency-Key')
-assert.match(read('app/api/automation/notifications/route.ts'),/timingSafeEqual/)
+assert.equal((await deliverNotice(job,'synthetic-key',mocked)).providerId,'sample-id')
+assert.equal((await deliverNotice({...job,id:'invalid'},'synthetic-key',mocked)).outcome,'review')
+assert.equal(calls,1)
+assert.equal((await deliverNotice(job,'synthetic-key',async()=>{throw Error('offline')})).outcome,'retry')
 assert.match(read('lib/notification-outbox.ts'),/FOR UPDATE SKIP LOCKED/)
 assert.match(read('lib/notification-outbox.ts'),/INTERVAL '23 hours'/)
+assert.match(read('lib/notification-outbox.ts'),/source==='OUTBOUND_PROSPECT'\)return \[\]/)
+assert.match(read('lib/notification-outbox.ts'),/lead.consent&&!lead.doNotContact/)
 assert.match(read('lib/leads.ts'),/await db\(\)\.begin/)
 assert.match(read('app/api/bookings/route.ts'),/await db\(\)\.begin/)
-console.log('Notification tests passed: graph, inactive workflow, dry run, no-job exit, delivery decisions, auth, bounded leases and transaction contracts.')
+for(const p of ['app/api/leads/route.ts','app/api/bookings/route.ts'])assert.match(read(p),/after\(async\(\)=>\{await runNativeNotifications\(\)/)
+assert.match(read('app/api/admin/notifications/route.ts'),/isAdminSession/)
+assert.match(read('app/api/cron/notifications/route.ts'),/timingSafeEqual/)
+assert.match(read('lib/notification-worker.ts'),/c.isolated/)
+assert(!fs.existsSync(new URL('../app/api/automation/notifications/route.ts',import.meta.url)))
+console.log('Native notification tests passed: mocked send, retry classification, idempotency, route guards and transaction contracts.')
