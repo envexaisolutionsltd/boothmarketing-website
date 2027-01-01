@@ -208,3 +208,33 @@
 .growth-proof .studio-project,.booth-studio .studio-project{background:var(--studio-card);color:var(--studio-white);border-color:var(--studio-line)}
 .growth-proof .studio-project-body p,.booth-studio .studio-project-body p{color:var(--studio-muted)}
 .growth-proof .studio-project-body svg,.booth-studio .studio-project-body svg{color:var(--studio-accent)}
+
+/* Responsive release pass: override legacy navigation rules at the same breakpoint
+   as SiteHeader, including the 960–1023px desktop navigation gap. */
+@media (min-width:960px){
+  .booth-public .studio-header .studio-nav{display:flex}
+  .booth-public .studio-header .studio-nav a{font-size:14px}
+  .booth-public .studio-header .studio-menu-toggle,
+  .booth-public .studio-header .studio-mobile-nav{display:none}
+}
+@media (min-width:960px) and (max-width:1150px){
+  .booth-public .studio-header .studio-nav a{font-size:13px}
+}
+@media (max-width:959px){
+  .booth-public .studio-header .studio-nav{display:none}
+  .booth-public .studio-header .studio-mobile-nav:not([hidden]){display:flex;overscroll-behavior:contain}
+  .booth-public .studio-header .studio-mobile-nav a{white-space:normal}
+}
+@media (max-width:600px){
+  .studio-demo-tabs button{min-height:44px}
+  .growth-choice input{width:18px;height:18px}
+  .booth-public input[type=range]{min-height:44px;touch-action:pan-y}
+  .booth-public :is(input:not([type=radio]):not([type=checkbox]):not([type=range]),textarea,select){font-size:16px}
+  .studio-inline-link{white-space:normal}
+  .studio-footer-bottom{flex-wrap:wrap}
+}
+@media (max-width:355px){
+  .booth-public .studio-header .studio-header-cta{display:none}
+  .studio-header-inner{grid-template-columns:1fr auto}
+  .studio-mobile-nav:not([hidden]){width:min(90vw,420px)}
+}

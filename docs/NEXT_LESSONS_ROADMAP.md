@@ -1,0 +1,15 @@
+# Booth Marketing | Follow-on course application
+
+The Prototype AI Build outline shows 19 lessons marked done, from Vibecoding to Metadata. This is the account's recorded completion, not proof that an assistant has reviewed every video. The metadata lesson demonstration reviewed includes social previews, SEO metadata, a favicon and redeployment.
+
+## Sequence
+1. Lock the approved mobile-first website design; verify navigation, touch targets, audit/booking and calculator across phone and desktop widths. Check branded favicon, title, description, social image and mobile theme.
+2. Project management: maintain a branch, implementation plan, issue backlog, test gates and rollback notes. Review GitHub, MCP and branches before adding integrations.
+3. CRM: inspect the existing lead/booking models and admin access before changing anything. Map enquiry source, stage, owner, next action and retention; preserve current data and access.
+4. Webhook email: design form-to-CRM notification and confirmation flows with retries, idempotency and human review. Test with synthetic data, never real prospects. Marketing permission and unsubscribe are separate from requested service communications.
+5. Calendar: validate existing native booking before replacing it. Prevent double booking; use UK time and explicit confirmation.
+6. Payment: only implement if a paid service or deposit has been agreed; no payment setup or live transactions without user approval.
+7. Website optimisation: metadata, canonical URLs, robots, sitemap, structured facts, search visibility and measurement. Keep previews noindex; only open public discovery when production is ready.
+8. Prospect workflow: select one business from the CSV; research its actual offer and audience, identify a specific bottleneck, define fictional persona and brand requirements, form an implementation prompt, build an independent concept and test it before outreach.
+
+Later modules were identified from the course outline, not independently watched or transcribed. Some lessons are locked until preceding requirements are completed. Do not mark lessons complete on the user's behalf merely to unlock material.

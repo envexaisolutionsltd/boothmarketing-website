@@ -1,104 +1,56 @@
+// Run in an environment with Playwright and Chromium installed.
+// QA_BASE_URL must point to a local or Vercel design preview, never production.
+import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
-import fs from 'node:fs/promises'
-
-const baseURL = process.env.QA_BASE_URL || 'https://alpha.boothmarketing.co.uk'
-const outDir = 'qa-artifacts'
-await fs.mkdir(outDir, { recursive: true })
-
-const viewports = [
-  { name: 'mobile-320', width: 320, height: 812 },
-  { name: 'mobile-375', width: 375, height: 812 },
-  { name: 'mobile-390', width: 390, height: 844 },
-  { name: 'mobile-430', width: 430, height: 932 },
-  { name: 'tablet-768', width: 768, height: 1024 },
-]
-const routes = [
-  '/',
-  '/what-we-automate',
-  '/prototypes',
-  '/how-it-works',
-  '/about',
-  '/automation-audit',
-  '/faq',
-]
-
-function assert(condition, message) {
-  if (!condition) throw new Error(message)
-}
-
-async function checkMenu(page, width, label) {
-  const button = page.getByRole('button', { name: 'Open menu' })
-  await button.waitFor({ state: 'visible' })
-  await button.click()
-
-  const panel = page.getByRole('dialog', { name: 'Site navigation' })
-  await panel.waitFor({ state: 'visible' })
-  const state = await panel.evaluate((element) => {
-    const style = getComputedStyle(element)
-    const box = element.getBoundingClientRect()
-    return {
-      position: style.position,
-      opacity: style.opacity,
-      visibility: style.visibility,
-      left: box.left,
-      right: box.right,
-      top: box.top,
-      bottom: box.bottom,
-      backgroundColor: style.backgroundColor,
-      backgroundImage: style.backgroundImage,
-    }
-  })
-
-  assert(state.position === 'absolute', `${label}: drawer positioning is incorrect`)
-  assert(state.opacity === '1' && state.visibility === 'visible', `${label}: drawer is not visible`)
-  assert(state.left >= -1 && state.right <= width + 1, `${label}: drawer exceeds viewport width`)
-  assert(state.top <= 1 && state.bottom >= 600, `${label}: drawer does not cover the page height`)
-  assert(state.backgroundImage !== 'none' || !state.backgroundColor.endsWith(', 0)'), `${label}: drawer background is transparent`)
-
-  for (const href of ['/what-we-automate', '/prototypes', '/how-it-works', '/about', '/automation-audit']) {
-    await panel.locator(`a[href="${href}"]`).waitFor({ state: 'visible' })
-  }
-  const menuText = (await panel.locator('nav a').allTextContents()).join(' ')
-  for (const label of ['What We Automate', 'Prototypes', 'How It Works', 'About', 'Request an Automation Audit']) {
-    assert(menuText.includes(label), `${label}: menu label is missing`)
-  }
-
-  await panel.locator('a[href="/what-we-automate"]').click()
-  await page.waitForURL('**/what-we-automate')
-  await page.getByRole('heading', { level: 1 }).waitFor({ state: 'visible' })
-  assert(new URL(page.url()).pathname === '/what-we-automate', `${label}: navigation did not open the selected page`)
-  await page.screenshot({ path: `${outDir}/${label}-navigation.png`, fullPage: true })
-}
-
-async function checkViewport(browser, viewport) {
-  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } })
-  const page = await context.newPage()
-  const errors = []
-  page.on('pageerror', (error) => errors.push(error.message))
-
-  for (const route of routes) {
-    const response = await page.goto(`${baseURL}${route}`, { waitUntil: 'domcontentloaded', timeout: 45000 })
-    assert(response?.ok(), `${viewport.name} ${route}: request failed with ${response?.status()}`)
-    await page.getByRole('heading', { level: 1 }).first().waitFor({ state: 'visible' })
-    const geometry = await page.evaluate(() => ({
-      document: document.documentElement.scrollWidth,
-      body: document.body.scrollWidth,
-    }))
-    assert(geometry.document <= viewport.width + 1, `${viewport.name} ${route}: horizontal document overflow`)
-    assert(geometry.body <= viewport.width + 1, `${viewport.name} ${route}: horizontal body overflow`)
-  }
-
-  await page.goto(baseURL, { waitUntil: 'domcontentloaded', timeout: 45000 })
-  await page.getByRole('heading', { name: /Your team is spending hours/ }).waitFor({ state: 'visible' })
-  await checkMenu(page, viewport.width, viewport.name)
-  assert(errors.length === 0, `${viewport.name}: browser errors: ${errors.join(' | ')}`)
-  await context.close()
-}
-
-const browser = await chromium.launch({ headless: true })
+const base = process.env.QA_BASE_URL
+if (!base) throw new Error('Set QA_BASE_URL to a design preview.')
+const routes = ['/', '/websites', '/what-we-automate', '/work', '/work/graft-haus-gym', '/work/northstead-commercial-risk', '/work/purple-door-leeds', '/how-it-works', '/faq', '/automation-audit', '/book']
+const sizes = [[320,720],[360,800],[390,844],[430,932],[768,1024],[959,900],[960,900],[1023,900],[1024,900],[1440,900],[1920,1080]]
+const browser = await chromium.launch({ headless:true })
 try {
-  for (const viewport of viewports) await checkViewport(browser, viewport)
-  console.log('RESPONSIVE_NAV_PASS: mobile and tablet page geometry, drawer visibility, links, and navigation verified')
-} finally {
-  await browser.close()
-}
+  for (const [width,height] of sizes) {
+    const page = await browser.newPage({viewport:{width,height},isMobile:width<600,hasTouch:width<600})
+    const errors=[]
+    page.on('pageerror', e=>errors.push(e.message))
+    for (const route of routes) {
+      const response=await page.goto(new URL(route,base).href,{waitUntil:'domcontentloaded'})
+      assert(response?.ok(),`${width} ${route}: HTTP ${response?.status()}`)
+      assert.match(response.headers()['x-robots-tag']??'',/noindex/i,'Must test isolated preview')
+      await page.getByRole('heading',{level:1}).first().waitFor()
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${width} ${route}: overflow`)
+      const mobile=page.getByRole('button',{name:'Open navigation'})
+      const desktop=page.getByRole('navigation',{name:'Primary navigation'})
+      assert.equal(await mobile.isVisible(),width<960,`${width}: menu toggle`)
+      assert.equal(await desktop.isVisible(),width>=960,`${width}: desktop navigation`)
+    }
+    await page.goto(base)
+    if(width<960){
+      await page.getByRole('button',{name:'Open navigation'}).click()
+      const menu=page.getByRole('navigation',{name:'Mobile navigation'})
+      await menu.waitFor()
+      for (const link of ['Websites','AI automation','Our work','How it works','FAQs','Request a free growth audit']) await menu.getByRole('link',{name:link}).waitFor()
+      await menu.getByRole('link',{name:'Websites'}).click()
+      await page.waitForURL('**/websites')
+      assert.equal(await menu.isVisible(),false)
+    }
+    assert.deepEqual(errors,[],`${width}: client runtime errors`)
+    await page.close()
+    console.log(`PASS ${width}x${height}: routes, layout and navigation`)
+  }
+  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true})
+  await page.goto(base)
+  await page.getByText('Staff repeat the same admin',{exact:true}).click()
+  await page.locator('.growth-diagnostic-result a').click()
+  await page.waitForURL('**/automation-audit?focus=admin')
+  await page.waitForFunction(()=>document.querySelector('select[name=focus]')?.value==='admin')
+  for(const [name,value] of Object.entries({name:'Sample User',company:'Sample Business',email:'sample@example.com',challenge:'Preview only'}))await page.locator(`[name=${name}]`).fill(value)
+  await page.locator('[name=consent]').check()
+  const posts=[]
+  page.on('request',req=>{if(req.method()==='POST')posts.push(req.url())})
+  await page.getByRole('button',{name:'Test audit form'}).click()
+  await page.getByText('Preview complete. No information was transmitted or stored.').waitFor()
+  assert.deepEqual(posts,[],'No outbound submissions in preview')
+  assert.equal((await page.request.get(new URL('/admin',base).href)).status(),403)
+  assert.equal((await page.request.post(new URL('/api/leads',base).href,{data:{}})).status(),403)
+  console.log('PASS safe diagnostic and audit journey')
+} finally { await browser.close() }
