@@ -11,7 +11,8 @@
     "indexing:contract": "node scripts/indexing-contract.mjs",
     "indexing:check": "node scripts/check-indexing.mjs",
     "maintenance:check": "node --experimental-strip-types scripts/maintenance-check.mjs",
-    "redesign:check": "node scripts/redesign-check.mjs"
+    "redesign:check": "node scripts/redesign-check.mjs",
+    "release:check": "npm run webmcp:check && npm run indexing:contract && npm run maintenance:check && npm run redesign:check && node --experimental-strip-types scripts/crm-check.mjs && node --experimental-strip-types scripts/notification-check.mjs && node --experimental-strip-types scripts/booking-calendar-check.mjs && tsc --noEmit --incremental false"
   },
   "dependencies": {
     "@react-three/drei": "10.7.8",
