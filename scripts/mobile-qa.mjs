@@ -44,6 +44,7 @@ try {
   }
   const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true})
   await page.goto(base)
+  await page.waitForFunction(()=>document.querySelector('.studio-menu-toggle')?.disabled===false)
   await page.getByText('Staff repeat the same admin',{exact:true}).click()
   await page.locator('.growth-diagnostic-result a').click()
   await page.waitForURL('**/automation-audit?focus=admin')
@@ -59,6 +60,7 @@ try {
   assert.equal((await page.request.post(new URL('/api/leads',base).href,{data:{}})).status(),403)
   console.log('PASS safe diagnostic and audit journey')
   await page.goto(base)
+  await page.waitForFunction(()=>document.querySelector('.studio-menu-toggle')?.disabled===false)
   const slider=page.getByRole('slider',{name:/Employees involved in the process/})
   await slider.waitFor()
   await slider.fill('20')
