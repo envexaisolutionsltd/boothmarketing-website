@@ -8,7 +8,7 @@ if (!base) throw new Error('Set QA_BASE_URL to a design preview.')
 const host=new URL(base).hostname
 assert(['localhost','127.0.0.1'].includes(host)||host.endsWith('.vercel.app'),'Only a local or Vercel preview may be tested')
 await fs.mkdir('qa-artifacts',{recursive:true})
-const routes = ['/', '/websites', '/what-we-automate', '/work', '/work/graft-haus-gym', '/work/northstead-commercial-risk', '/work/purple-door-leeds', '/how-it-works', '/faq', '/automation-audit', '/book']
+const routes = ['/', '/websites', '/what-we-automate', '/work', '/work/graft-haus-gym', '/work/northstead-commercial-risk', '/work/purple-door-leeds', '/how-it-works', '/faq', '/automation-audit', '/book', '/agent-info', '/guides/what-to-automate-first', '/guides/website-not-generating-enquiries', '/privacy', '/terms']
 const sizes = [[320,720],[360,800],[390,844],[430,932],[768,1024],[959,900],[960,900],[1023,900],[1024,900],[1440,900],[1920,1080]]
 const browser = await chromium.launch({ headless:true })
 try {
@@ -22,6 +22,10 @@ try {
       assert.match(response.headers()['x-robots-tag']??'',/noindex/i,'Must test isolated preview')
       await page.getByRole('heading',{level:1}).first().waitFor()
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${width} ${route}: overflow`)
+      const footer=page.getByRole('navigation',{name:'Footer navigation'})
+      for(const name of ['Websites','AI automation','Our work','How it works','Company & service information','FAQs','Free growth audit','Privacy','Terms']) {
+        assert.equal(await footer.getByRole('link',{name,exact:true}).count(),1,`${width} ${route}: missing or duplicated footer link ${name}`)
+      }
       const mobile=page.getByRole('button',{name:'Open navigation'})
       const desktop=page.getByRole('navigation',{name:'Primary navigation'})
       assert.equal(await mobile.isVisible(),width<960,`${width}: menu toggle`)
@@ -70,6 +74,13 @@ try {
   await slider.fill('20')
   await page.getByText('1,560',{exact:true}).waitFor()
   await page.getByText('£39,000',{exact:true}).waitFor()
+  await page.goto(new URL('/websites',base).href)
+  await page.getByRole('link',{name:'Read our guide to diagnosing low website enquiries.'}).click()
+  await page.waitForURL('**/guides/website-not-generating-enquiries')
+  await page.getByRole('link',{name:'Request a free growth audit',exact:true}).last().click()
+  await page.waitForURL('**/automation-audit?focus=website')
+  await page.waitForFunction(()=>document.querySelector('select[name=focus]')?.value==='website')
+  console.log('PASS website guide to preselected audit journey')
   await page.goto(new URL('/book',base).href)
   const firstDate=page.getByRole('button',{name:/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun),? \d/}).first()
   await firstDate.waitFor()

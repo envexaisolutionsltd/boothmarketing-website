@@ -21,5 +21,11 @@ Native Booth adaptation: the existing form API validates and stores enquiries in
 
 Next lesson in this module: Tailored Emails (locked at the time of review). Calendar, Stripe and website optimisation modules retain their own course prerequisites.
 
+## Final website improvement review (1 January 2027)
+- Revisited the live course outline: Prototype AI Build has 19 lessons, and WEO remains locked behind Stripe. Reviewed selected screen/caption excerpts of v0 Website Tweaks (0:03–0:21 and 1:39), showing footer and CTA consistency, focused changes to the contact journey, and avoiding unnecessary pages. This was not a full video review.
+- The existing site already has shared navigation and footers, an audit and native booking path, independent concept disclosures, and interactive local-only diagnostics. Keep that design and verify rather than rebuild. Expanded responsive QA to cover all public content pages, each shared footer, and the website guide-to-audit journey. Added production-style checks for the new guide and its sitemap and llms.txt entry.
+- Email remains disabled at the owner's request. The booking page advises users to keep their confirmed booking details rather than rely on an email. No Stripe, Calendly, external CRM or paid provider integration is necessary for this approved scope.
+- Google Search Console ownership, live search performance and the locked lessons remain unverified. Do not claim guaranteed ranking or completion of locked lessons.
+
 ## GitHub project discipline
 Reviewed selected demonstrations in GitHub Overview (issues, project board and single-outcome acceptance criteria), GitHub MCP (search/create/update issue before work, issue-number commits, verify before closing), and GitHub Branches (development branch, independent database and review/merge). These are applied through the existing GitHub connector rather than installing the instructor's IDE MCP server. See [the repository guide](../GITHUB_ISSUES_GUIDE.md) and issues #18–#22. A native GitHub Projects board has not been provisioned; issues and the draft PR track the release until board access is available. Tailored Emails and WEO still show unmet lesson prerequisites; no lesson completion was changed.

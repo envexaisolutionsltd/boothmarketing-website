@@ -75,6 +75,12 @@ try{
  assert.match(robots,/Allow: \//)
  const sitemap=await (await request('/sitemap.xml')).text()
  assert.match(sitemap,/https:\/\/www\.boothmarketing\.co\.uk\/guides\/what-to-automate-first/)
+ assert.match(sitemap,/https:\/\/www\.boothmarketing\.co\.uk\/guides\/website-not-generating-enquiries/)
  assert(!sitemap.includes('/admin'))
+ const llms=await (await request('/llms.txt')).text()
+ assert(llms.includes('https://www.boothmarketing.co.uk/guides/website-not-generating-enquiries'))
+ const guide=await request('/guides/website-not-generating-enquiries')
+ assert.equal(guide.status,200)
+ assert.match(await guide.text(),/Why is my website not generating enquiries/)
  console.log('PASS production robots and sitemap')
 }finally{await sql.end()}
