@@ -43,3 +43,7 @@ Reviewed the live outline on 2 January 2027. The account reports 8/8 and 16/16 c
 - No real provider key or mail send. No paid subscriptions or additional integrations.
 - Revert the PR for rollback; no migration added.
 - Pending: full lesson playback, optional customer portal scope, and Sentry/Linear/Slack setup if independently requested.
+
+## Follow-up: lesson demonstration excerpts and issue #32
+
+On-screen examples and visible captions were inspected across the modules, including project management, MCP, Linear, Slack, Supabase, environment variables, profile policies, admin planning/sessions/clients/bookings/overview/updates/review, user dashboard and landing-page bookings. This was visual sampling, not full audio or continuous playback. Project Management explicitly demonstrates tool separation; the CRM examples show view-first records, searchable/filterable lists and private role boundaries. Adaptation: search the loaded private booking ledger, filter by period, expand booking reference and submitted notes, and independently display upcoming calendar count. No new public data, booking mutations, customer login, telemetry, email or third-party services. Limits: up to 100 current and 100 past records, with the UI disclosing search scope. The existing direct calendar and hours remain unchanged. Retain separate CRM stage metrics. Verify synthetic data and release gates before main.
