@@ -23,7 +23,7 @@ const copy = {
 } satisfies Record<EnquiryType,{label:string;next:string}>
 
 export function buildEnquiryNotices(lead:Enquiry,c:Config):{id:string;message:Message}[]{
- if(lead.source==='OUTBOUND_PROSPECT'||!c.enabled||c.isolated)return []
+ if((lead.source==='OUTBOUND_PROSPECT'||lead.source==='POPE_DROPS')||!c.enabled||c.isolated)return []
  const details=copy[lead.enquiryType??'CONTACT']??copy.CONTACT
  const notices:{id:string;message:Message}[]=[]
  if(c.internal)notices.push({

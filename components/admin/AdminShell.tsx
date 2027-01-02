@@ -6,6 +6,7 @@ const nav=[
  {href:'/admin',label:'Overview',icon:LayoutDashboard},
  {href:'/admin/leads',label:'Leads',icon:Users},
  {href:'/admin/pipeline',label:'Pipeline',icon:Columns3},
+ {href:'/admin/pipeline?source=POPE_DROPS',label:'Pope Drops',icon:Columns3},
  {href:'/admin/audits',label:'Growth Audits',icon:ClipboardCheck},
  {href:'/admin/bookings',label:'Bookings',icon:CalendarDays},
  {href:'/admin/settings',label:'Settings',icon:Settings},

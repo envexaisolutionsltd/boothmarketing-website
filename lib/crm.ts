@@ -1,9 +1,9 @@
 export const leadStatuses = ['PROSPECT','NEW','CONTACTED','QUALIFIED','BOOKED','CLOSED_WON','CLOSED_LOST'] as const
 export type LeadStatus = typeof leadStatuses[number]
-export const leadSources = ['WEBSITE_ENQUIRY','OUTBOUND_PROSPECT'] as const
+export const leadSources = ['WEBSITE_ENQUIRY','OUTBOUND_PROSPECT','POPE_DROPS'] as const
 export type LeadSource = typeof leadSources[number]
 export const statusLabel = (status:string) => status === 'NEW' ? 'New enquiry' : status.replaceAll('_',' ').toLowerCase().replace(/^./,c=>c.toUpperCase())
-export const sourceLabel = (source?:LeadSource) => source === 'OUTBOUND_PROSPECT' ? 'Outbound prospect' : 'Website enquiry'
+export const sourceLabel = (source?:LeadSource) => source === 'POPE_DROPS' ? 'Pope Drops' : source === 'OUTBOUND_PROSPECT' ? 'Outbound prospect' : 'Website enquiry'
 export function validDueDate(value:string):boolean {
  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
  const date=new Date(value+'T00:00:00Z')
