@@ -114,6 +114,14 @@ try{
  assert(!(await auditsPage.text()).includes('Pope QA Fixture'))
  assert.equal((await request(popePage)).status,307)
  console.log('PASS private Pope Drops import, opt-out, duplicate protection, source separation and zero notifications')
+ assert.equal((await request('/admin/ss')).status,307)
+ const ss=await request('/admin/ss',{headers:{Cookie:cookie}})
+ assert.equal(ss.status,200);assert((await ss.text()).includes('Security System'))
+ assert.equal((await request('/api/cron/security')).status,503)
+ const securityTables=await sql`SELECT relname,relrowsecurity,has_table_privilege('anon',oid,'SELECT') AS anon_read,has_table_privilege('authenticated',oid,'INSERT') AS auth_write FROM pg_class WHERE relname IN ('security_scan_runs','security_alerts')`
+ assert.equal(securityTables.length,2)
+ assert(securityTables.every(t=>t.relrowsecurity&&!t.anon_read&&!t.auth_write))
+ console.log('PASS private Security System dashboard, cron disabled without secret and RLS')
  const privateTables=await sql`SELECT relname,relrowsecurity,has_table_privilege('anon',oid,'SELECT') AS anon_read,has_table_privilege('authenticated',oid,'INSERT') AS auth_write FROM pg_class WHERE relname IN ('bookings','leads','lead_activity','notification_outbox','request_rate_limits')`
  assert.equal(privateTables.length,5)
  assert(privateTables.every(t=>t.relrowsecurity&&!t.anon_read&&!t.auth_write))
