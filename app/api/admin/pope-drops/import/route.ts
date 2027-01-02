@@ -12,7 +12,7 @@ const reply=(body:object,status=200)=>NextResponse.json(body,{status,headers:{'C
 
 export async function POST(request:Request){
  if(!await isAdminSession())return reply({error:'Unauthorised'},401)
- if(!sameOrigin(request))return reply({error:'Invalid request'},403)
+ if(!sameOrigin(request,true))return reply({error:'Invalid request'},403)
  try{
   const body=await readJsonObject(request,1_000_000)
   if(!Array.isArray(body.rows)||body.rows.length<1||body.rows.length>100)return reply({error:'Provide 1–100 prospect rows.'},400)
