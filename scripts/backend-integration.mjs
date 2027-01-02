@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHmac } from 'node:crypto'
 import postgres from 'postgres'
 const dbUrl='postgres://booth:booth-ci-only@127.0.0.1:5432/booth_ci'
 assert.equal(process.env.CI,'true')
@@ -67,6 +68,25 @@ try{
  const login=await post('/api/admin/login',{password:process.env.ADMIN_PASSWORD})
  assert.equal(login.status,200)
  const cookie=login.headers.getSetCookie().find(v=>/^booth_admin_session=authenticated\./.test(v)).split(';')[0]
+ const loginCookie=login.headers.getSetCookie().find(v=>v.startsWith('booth_admin_session=authenticated.'))
+ for(const flag of ['HttpOnly','Secure','SameSite=Strict','Path=/'])assert(loginCookie.toLowerCase().includes(flag.toLowerCase()),flag)
+ const expiredPayload='authenticated.'+(Math.floor(Date.now()/1000)-60)
+ const expired=expiredPayload+'.'+createHmac('sha256',process.env.ADMIN_PASSWORD).update(expiredPayload).digest('hex')
+ const forged=cookie.slice(0,-1)+(cookie.endsWith('a')?'b':'a')
+ for(const bad of ['booth_admin_session=invalid',forged,'booth_admin_session='+expired]){
+  const denied=await request('/api/admin/leads/export',{headers:{Cookie:bad}})
+  assert.equal(denied.status,401)
+  assert.match(denied.headers.get('cache-control')||'',/no-store/)
+ }
+ for(const path of ['/admin','/admin/bookings','/admin/pipeline?source=POPE_DROPS','/admin/ss','/admin/leads/qa-nonexistent']){
+  const denied=await request(path)
+  assert.equal(denied.status,307)
+  assert.match(denied.headers.get('location')||'',/\/admin\/login$/)
+  assert.match(denied.headers.get('cache-control')||'',/no-store/)
+  assert.match(denied.headers.get('x-robots-tag')||'',/noindex/)
+ }
+ assert.equal((await post('/api/admin/logout',{},{Cookie:cookie,Origin:'https://untrusted.example'})).status,403)
+ console.log('PASS tampered and expired admin sessions, cookie security attributes, protected routes, CSRF logout')
  const csv=await request('/api/admin/leads/export',{headers:{Cookie:cookie}})
  assert.equal(csv.status,200)
  assert.match(await csv.text(),/lead@example\.test/)
@@ -114,10 +134,35 @@ try{
  assert(!(await auditsPage.text()).includes('Pope QA Fixture'))
  assert.equal((await request(popePage)).status,307)
  console.log('PASS private Pope Drops import, opt-out, duplicate protection, source separation and zero notifications')
+ const securityFixture={id:'synthetic-security-fixture',companyName:"QA ' OR 1=1 --",contactName:'<img src=x onerror=alert(1)>',email:'security-fixture@example.test',notes:'=1+1',status:'COLD_LEAD'}
+ const payloadCheck=await post(importPath,{rows:[securityFixture,{...securityFixture,id:'synthetic-invalid-url',email:'invalid-url@example.test',website:'javascript:alert(1)'}]},{Cookie:cookie})
+ assert.equal(payloadCheck.status,200)
+ assert.deepEqual(await payloadCheck.json(),{inserted:1,duplicates:0,invalid:1})
+ const stored=await sql`SELECT id,company,name FROM leads WHERE email='security-fixture@example.test'`
+ assert.equal(stored.length,1)
+ assert.equal(stored[0].company,securityFixture.companyName)
+ assert.equal(stored[0].name,securityFixture.contactName)
+ const detail=await request('/admin/leads/'+stored[0].id,{headers:{Cookie:cookie}})
+ assert.equal(detail.status,200)
+ const detailHtml=await detail.text()
+ assert(!detailHtml.includes(securityFixture.contactName),'Unescaped HTML in lead details')
+ assert(detailHtml.includes('&lt;img src=x onerror=alert(1)&gt;'),'Expected escaped text')
+ const safeCsv=await request('/api/admin/leads/export',{headers:{Cookie:cookie}})
+ assert.equal(safeCsv.status,200)
+ assert.match(safeCsv.headers.get('cache-control')||'',/no-store/)
+ assert((await safeCsv.text()).includes('"\'=1+1'),'CSV formula must be neutralised')
+ assert.equal(Number((await sql`SELECT count(*) FROM notification_outbox`)[0].count),4)
+ console.log('PASS stored HTML escaping, SQL metacharacters as literal data, unsafe URL rejection and export formula protection')
+
  assert.equal((await request('/admin/ss')).status,307)
  const ss=await request('/admin/ss',{headers:{Cookie:cookie}})
  assert.equal(ss.status,200);assert((await ss.text()).includes('Security System'))
- assert.equal((await request('/api/cron/security')).status,503)
+ for(const path of ['/api/cron/security','/api/cron/notifications']){
+  const result=await request(path)
+  assert.equal(result.status,503)
+  assert.match(result.headers.get('cache-control')||'',/no-store/)
+  assert.match(result.headers.get('x-robots-tag')||'',/noindex/)
+ }
  const securityTables=await sql`SELECT relname,relrowsecurity,has_table_privilege('anon',oid,'SELECT') AS anon_read,has_table_privilege('authenticated',oid,'INSERT') AS auth_write FROM pg_class WHERE relname IN ('security_scan_runs','security_alerts')`
  assert.equal(securityTables.length,2)
  assert(securityTables.every(t=>t.relrowsecurity&&!t.anon_read&&!t.auth_write))
