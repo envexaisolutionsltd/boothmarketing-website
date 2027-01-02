@@ -4,7 +4,7 @@ import { sameOrigin } from '@/lib/security'
 import { runNativeNotifications } from '@/lib/notification-worker'
 export const maxDuration=60
 export async function POST(request:Request){
- if(!await isAdminSession()||!request.headers.get('origin')||!sameOrigin(request))return NextResponse.json({error:'Unauthorised'},{status:403})
+ if(!await isAdminSession()||!request.headers.get('origin')||!sameOrigin(request,true))return NextResponse.json({error:'Unauthorised'},{status:403})
  if(new URL(request.url).hostname==='alpha.boothmarketing.co.uk')return NextResponse.json({error:'Disabled on alpha'},{status:403})
  const summary=await runNativeNotifications()
  const url=new URL('/admin/settings',request.url)
