@@ -36,3 +36,17 @@ assert.equal(hasAvailableSlot(days, dates[0], '10:00'), false)
 assert.equal(hasAvailableSlot(days, dates[0], '11:30'), true)
 assert.equal(hasAvailableSlot([], dates[0], '11:30'), false)
 console.log('PASS: UK timezone boundaries, weekday evenings, full weekend schedule, 30-minute slots, invalid and booked-slot exclusion.')
+
+import { bookingMatches, bookingPeriod } from '../lib/booking-ledger.ts'
+const appointment={id:'ref-1',date:'2027-01-05',time:'15:30',name:'Sample User',email:'sample@example.com',company:'Example Company',notes:'Private discussion'}
+assert(bookingMatches(appointment,'  EXAMPLE  '))
+assert(bookingMatches(appointment,'sample@example.com'))
+assert(bookingMatches(appointment,'ref-1'))
+assert(bookingMatches(appointment,'2027-01-05'))
+assert(bookingMatches(appointment,''))
+assert(!bookingMatches(appointment,'missing'))
+assert(!bookingMatches(appointment,'Private discussion'))
+assert.equal(bookingPeriod(appointment,'2027-01-05'),'today')
+assert.equal(bookingPeriod(appointment,'2027-01-04'),'future')
+assert.equal(bookingPeriod(appointment,'2027-01-06'),'past')
+console.log('PASS: private booking ledger search, reference lookup and UK civil date grouping.')
