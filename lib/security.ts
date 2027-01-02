@@ -41,7 +41,10 @@ export function sameOrigin(request:Request, requireOrigin=false){
     // Do not accept an origin based on untrusted forwarded host/protocol headers.
     const url=new URL(request.url)
     const claimed=new URL(origin)
-    return origin===claimed.origin&&claimed.origin===url.origin
+    const host=request.headers.get('host')||url.host
+    if(!/^(?:[a-z0-9.-]+|\\[[0-9a-f:]+\\])(?::\\d+)?$/i.test(host))return false
+    const protocol=process.env.VERCEL==='1'?'https:':url.protocol
+    return origin===claimed.origin&&claimed.origin===new URL(protocol+'//'+host).origin
   }catch{return false}
 }
 
