@@ -84,6 +84,28 @@ try{
  assert(overviewHtml.includes('Separate from CRM stages.'))
  assert(!overviewHtml.includes('Synthetic private appointment note'))
  console.log('PASS private booking overview includes synthetic today, future and past records')
+ const importPath='/api/admin/pope-drops/import'
+ const popePage='/admin/pipeline?source=POPE_DROPS'
+ const legacy={id:'synthetic-legacy-1',companyName:'Pope QA Fixture',contactName:'Synthetic Prospect',email:'pope@example.test',website:'example.test',status:'COLD_LEAD',notes:'Private import note',doNotContact:true}
+ assert.equal((await post(importPath,{rows:[legacy]})).status,401)
+ assert.equal((await post(importPath,{rows:[legacy]},{Cookie:cookie,'Sec-Fetch-Site':'cross-site'})).status,403)
+ const firstImport=await post(importPath,{rows:[legacy,{...legacy,id:'duplicate-id'},{companyName:'Bad',email:'invalid'}]},{Cookie:cookie})
+ assert.equal(firstImport.status,200)
+ assert.deepEqual(await firstImport.json(),{inserted:1,duplicates:1,invalid:1})
+ const repeat=await post(importPath,{rows:[legacy]},{Cookie:cookie})
+ assert.deepEqual(await repeat.json(),{inserted:0,duplicates:1,invalid:0})
+ const popeRows=await sql`SELECT source,status,consent,do_not_contact FROM leads WHERE email='pope@example.test'`
+ assert.deepEqual(popeRows,[{source:'POPE_DROPS',status:'PROSPECT',consent:false,do_not_contact:true}])
+ assert.equal(Number((await sql`SELECT count(*) FROM notification_outbox`)[0].count),4)
+ const pope=await request(popePage,{headers:{Cookie:cookie}})
+ assert.equal(pope.status,200)
+ assert((await pope.text()).includes('Pope QA Fixture'))
+ const general=await request('/admin/pipeline',{headers:{Cookie:cookie}})
+ assert(!(await general.text()).includes('Pope QA Fixture'))
+ const auditsPage=await request('/admin/audits',{headers:{Cookie:cookie}})
+ assert(!(await auditsPage.text()).includes('Pope QA Fixture'))
+ assert.equal((await request(popePage)).status,307)
+ console.log('PASS private Pope Drops import, opt-out, duplicate protection, source separation and zero notifications')
  const privateTables=await sql`SELECT relname,relrowsecurity,has_table_privilege('anon',oid,'SELECT') AS anon_read,has_table_privilege('authenticated',oid,'INSERT') AS auth_write FROM pg_class WHERE relname IN ('bookings','leads','lead_activity','notification_outbox','request_rate_limits')`
  assert.equal(privateTables.length,5)
  assert(privateTables.every(t=>t.relrowsecurity&&!t.anon_read&&!t.auth_write))
