@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Download, ExternalLink, LayoutDashboard, LogOut, Menu, Search, Users, Columns3, ClipboardCheck, Settings, CalendarDays } from 'lucide-react'
+import { Download, ExternalLink, LayoutDashboard, LogOut, Menu, Search, Users, Columns3, ClipboardCheck, Settings, CalendarDays, ShieldCheck } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 const nav=[
@@ -9,6 +9,7 @@ const nav=[
  {href:'/admin/pipeline?source=POPE_DROPS',label:'Pope Drops',icon:Columns3},
  {href:'/admin/audits',label:'Growth Audits',icon:ClipboardCheck},
  {href:'/admin/bookings',label:'Bookings',icon:CalendarDays},
+ {href:'/admin/ss',label:'Security System',icon:ShieldCheck},
  {href:'/admin/settings',label:'Settings',icon:Settings},
 ]
 export default function AdminShell({children,section='Overview'}:{children:ReactNode;section?:string}){

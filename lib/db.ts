@@ -21,7 +21,7 @@ export function db() {
 }
 
 /** The runtime is the table owner; client-side Supabase roles must have no access. */
-export async function protectPrivateTable(tx:TransactionSql,table:'bookings'|'leads'|'lead_activity'|'notification_outbox'|'request_rate_limits'){
+export async function protectPrivateTable(tx:TransactionSql,table:'bookings'|'leads'|'lead_activity'|'notification_outbox'|'request_rate_limits'|'security_scan_runs'|'security_alerts'){
   const name=tx('public.'+table)
   await tx`ALTER TABLE ${name} ENABLE ROW LEVEL SECURITY`
   await tx`REVOKE ALL PRIVILEGES ON TABLE ${name} FROM PUBLIC`
