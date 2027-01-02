@@ -57,7 +57,7 @@ jobs:
         run: node scripts/backend-integration.mjs
       - name: Upload evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: isolated-backend-log
           path: integration.log
