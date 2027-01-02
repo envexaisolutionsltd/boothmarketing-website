@@ -53,7 +53,7 @@ export async function runSecurityScan(scan:()=>Promise<Scan>=collectAdvisories){
     }
    }
    const state=Object.values(result.sources).some(v=>v.startsWith('partial')||v.startsWith('unavailable'))?'partial':'complete'
-   await tx`UPDATE security_scan_runs SET state=${state},finished_at=now(),result=${tx.json({sources:result.sources,packages:result.packages,assessment:result.assessment,matches:result.alerts.length,newAlerts:count})}::jsonb WHERE id=${id}`
+   await tx`UPDATE security_scan_runs SET state=${state},finished_at=now(),result=${tx.json({sources:result.sources,packages:result.packages,packageChecks:result.packageChecks,findings:result.alerts,assessment:result.assessment,matches:result.alerts.length,newAlerts:count})}::jsonb WHERE id=${id}`
    return {state,newAlerts:count}
   })
   return fresh

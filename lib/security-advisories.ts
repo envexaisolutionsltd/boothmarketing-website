@@ -1,7 +1,9 @@
 import lock from '../package-lock.json' with {type:'json'}
 import semver from 'semver'
-export type Advisory={id:string;cve:string;title:string;severity:string;matches:string[];fixes:string[];kev:boolean|null;nvdScore:number|null;summary:string}
-export type Scan={alerts:Advisory[];sources:Record<string,string>;packages:number;assessment:string}
+export type AffectedVersion={package:string;version:string;range:string;patched:string}
+export type PackageCheck={name:string;version:string;coverage:'checked'|'partial'|'unavailable';advisoryIds:string[]}
+export type Advisory={id:string;cve:string;title:string;severity:string;matches:string[];fixes:string[];kev:boolean|null;nvdScore:number|null;summary:string;affected:AffectedVersion[]}
+export type Scan={alerts:Advisory[];sources:Record<string,string>;packages:number;assessment:string;packageChecks:PackageCheck[]}
 const clean=(v:unknown,n=300)=>typeof v==='string'?v.replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,n):''
 const idPattern=/^GHSA-[23456789cfghjmpqrvwx]{4}-[23456789cfghjmpqrvwx]{4}-[23456789cfghjmpqrvwx]{4}$/i
 const cvePattern=/^CVE-\d{4}-\d{4,}$/i
@@ -16,7 +18,7 @@ export function inventory(){
 export function matchAdvisory(raw:any,packages:ReturnType<typeof inventory>):Advisory|null{
  const id=clean(raw?.ghsa_id,40),cve=clean(raw?.cve_id,40)
  if(!idPattern.test(id)||raw.withdrawn_at||!Array.isArray(raw.vulnerabilities))return null
- const matches=new Set<string>(),fixes=new Set<string>()
+ const matches=new Set<string>(),fixes=new Set<string>(),affected:AffectedVersion[]=[]
  for(const v of raw.vulnerabilities){
   const name=clean(v?.package?.name,220),range=clean(v?.vulnerable_version_range,600).replace(/,/g,' ')
   if(v?.package?.ecosystem!=='npm'||!semver.validRange(range)||!range)continue
@@ -24,11 +26,12 @@ export function matchAdvisory(raw:any,packages:ReturnType<typeof inventory>):Adv
    matches.add(p.name+'@'+p.version)
    const fixed=clean(v.first_patched_version?.identifier??v.first_patched_version,80)
    if(fixed)fixes.add(p.name+': '+fixed)
+   if(!affected.some(a=>a.package===p.name&&a.version===p.version&&a.range===range&&a.patched===fixed))affected.push({package:p.name,version:p.version,range,patched:fixed})
   }
  }
  if(!matches.size)return null
  const severity=['critical','high','medium','low'].includes(raw.severity)?raw.severity:'unknown'
- return {id:id.toLowerCase().replace('ghsa-','GHSA-'),cve:cvePattern.test(cve)?cve.toUpperCase():'',title:clean(raw.summary,240)||id,severity,matches:[...matches],fixes:[...fixes],kev:null,nvdScore:null,summary:clean(raw.description,900)}
+ return {id:id.toLowerCase().replace('ghsa-','GHSA-'),cve:cvePattern.test(cve)?cve.toUpperCase():'',title:clean(raw.summary,240)||id,severity,matches:[...matches],fixes:[...fixes],kev:null,nvdScore:null,summary:clean(raw.description,900),affected}
 }
 async function readJson(url:URL,headers:Record<string,string>,max=4_000_000,request:typeof fetch=fetch){
  const res=await request(url,{headers,signal:AbortSignal.timeout(6500),redirect:'error',cache:'no-store'})
@@ -39,16 +42,20 @@ async function readJson(url:URL,headers:Record<string,string>,max=4_000_000,requ
 export async function collectAdvisories(request:typeof fetch=fetch):Promise<Scan>{
  const packages=inventory(),sources:Record<string,string>={github:'ok',cisa:'ok',nvd:'ok',ai:'not configured'},all=new Map<string,Advisory>()
  const tasks=[]
+ const coverage=new Map<string,PackageCheck['coverage']>()
  for(let i=0;i<packages.length;i+=40){const chunk=packages.slice(i,i+40);tasks.push((async()=>{
-  const url=new URL('https://api.github.com/advisories');url.searchParams.set('ecosystem','npm');url.searchParams.set('affects',chunk.map(p=>p.name+'@'+p.version).join(','));url.searchParams.set('per_page','100');url.searchParams.set('is_withdrawn','false')
+  const url=new URL('https://api.github.com/advisories');url.searchParams.set('ecosystem','npm');url.searchParams.set('type','reviewed');url.searchParams.set('affects',chunk.map(p=>p.name+'@'+p.version).join(','));url.searchParams.set('per_page','100');url.searchParams.set('is_withdrawn','false')
   const headers:Record<string,string>={Accept:'application/vnd.github+json','User-Agent':'Booth-Marketing-Security'}
   if(process.env.SECURITY_GITHUB_TOKEN)headers.Authorization='Bearer '+process.env.SECURITY_GITHUB_TOKEN
   try{
    const {data,link}=await readJson(url,headers,4_000_000,request)
    if(!Array.isArray(data))throw Error('Invalid advisories')
-   if(/rel="next"/.test(link))sources.github='partial: additional pages'
-   for(const raw of data){const a=matchAdvisory(raw,chunk);if(a){const old=all.get(a.id);if(old){a.matches=[...new Set([...old.matches,...a.matches])];a.fixes=[...new Set([...old.fixes,...a.fixes])]}all.set(a.id,a)}}
-  }catch{sources.github='partial: source unavailable'}
+   const malformed=data.some(raw=>!idPattern.test(clean(raw?.ghsa_id,40))||!Array.isArray(raw?.vulnerabilities)||raw.vulnerabilities.some((v:any)=>v?.package?.ecosystem==='npm'&&chunk.some(p=>p.name===v.package.name)&&(!clean(v.vulnerable_version_range,600)||!semver.validRange(clean(v.vulnerable_version_range,600).replace(/,/g,' ')))))
+   const paginated=/rel="next"/.test(link),incomplete=paginated||malformed
+   if(incomplete&&sources.github==='ok')sources.github=malformed?'partial: unrecognized advisory data':'partial: additional pages'
+   for(const p of chunk)coverage.set(p.name+'@'+p.version,incomplete?'partial':'checked')
+   for(const raw of data){const a=matchAdvisory(raw,chunk);if(a){const old=all.get(a.id);if(old){a.matches=[...new Set([...old.matches,...a.matches])];a.fixes=[...new Set([...old.fixes,...a.fixes])];a.affected=[...old.affected,...a.affected]}all.set(a.id,a)}}
+  }catch{sources.github='partial: source unavailable';for(const p of chunk)coverage.set(p.name+'@'+p.version,'unavailable')}
  })())}
  let kev:Set<string>|null=null
  const kevTask=(async()=>{try{const {data}=await readJson(new URL('https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json'),{},5_000_000,request);if(!Array.isArray(data.vulnerabilities))throw Error('Invalid KEV');kev=new Set(data.vulnerabilities.map((v:any)=>clean(v.cveID,40)).filter((id:string)=>cvePattern.test(id)))}catch{sources.cisa='unavailable'}})()
@@ -69,6 +76,11 @@ export async function collectAdvisories(request:typeof fetch=fetch):Promise<Scan
   if(typeof score==='number'&&score>=0&&score<=10)for(const a of alerts)if(a.cve===cve)a.nvdScore=score
  }catch{sources.nvd='partial: source unavailable'}}))
  if(!ids.length)sources.nvd='not needed: no matching CVEs'
+ const matchesByPackage=new Map<string,string[]>()
+ for(const a of alerts)for(const key of a.matches){
+  const ids=matchesByPackage.get(key)||[];ids.push(a.id);matchesByPackage.set(key,ids)
+ }
+ const packageChecks:PackageCheck[]=packages.map(p=>({ ...p,coverage:coverage.get(p.name+'@'+p.version)||'unavailable',advisoryIds:matchesByPackage.get(p.name+'@'+p.version)||[] })).sort((a,b)=>a.name.localeCompare(b.name)||a.version.localeCompare(b.version))
  const critical=alerts.filter(a=>a.severity==='critical'||a.kev===true).length
  const high=alerts.filter(a=>a.severity==='high'&&a.kev!==true).length
  let assessment=critical?critical+' urgent advisory match(es); review affected versions and patches first.':high?high+' high-severity match(es); review patches promptly.':alerts.length?alerts.length+' advisory match(es); review and schedule fixes.':'No version-matched advisories returned. Check source status; this is not proof of security.'
@@ -81,5 +93,5 @@ export async function collectAdvisories(request:typeof fetch=fetch):Promise<Scan
    assessment+=' AI review (advisory only): '+answer;sources.ai='ok'
   }catch{sources.ai='unavailable; deterministic assessment retained'}
  }else if(process.env.SECURITY_ANTHROPIC_KEY&&process.env.SECURITY_AI_MODEL)sources.ai='not needed'
- return {alerts,sources,packages:packages.length,assessment}
+ return {alerts,sources,packages:packages.length,assessment,packageChecks}
 }
