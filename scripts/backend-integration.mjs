@@ -9,18 +9,18 @@ assert(!process.env.RESEND_API_KEY,'Never use a real provider key in CI')
 const base=process.env.QA_BASE_URL
 const sql=postgres(dbUrl,{ssl:false,max:1})
 const request=(path,init={})=>fetch(base+path,{redirect:'manual',...init,headers:{...init.headers}})
-const post=(path,body,headers={})=>request(path,{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(body)})
+const post=(path,body,headers={})=>request(path,{method:'POST',headers:{'Content-Type':'application/json',Origin:base,...headers},body:JSON.stringify(body)})
 try{
  await sql`CREATE ROLE anon NOLOGIN`
  await sql`CREATE ROLE authenticated NOLOGIN`
  assert.equal((await request('/api/admin/leads/export')).status,401)
  for(const path of ['/api/bookings','/api/leads','/api/admin/login']){
-  assert.equal((await request(path,{method:'POST',headers:{'Content-Type':'text/plain'},body:'{}'})).status,415)
-  assert.equal((await request(path,{method:'POST',headers:{'Content-Type':'application/json'},body:'{'})).status,400)
+  assert.equal((await request(path,{method:'POST',headers:{'Content-Type':'text/plain',Origin:base},body:'{}'})).status,415)
+  assert.equal((await request(path,{method:'POST',headers:{'Content-Type':'application/json',Origin:base},body:'{'})).status,400)
   assert.equal((await post(path,[])).status,400)
   assert.equal((await post(path,{value:'x'.repeat(25000)})).status,413)
   const bytes=new TextEncoder().encode(JSON.stringify({value:'x'.repeat(25000)}))
-  assert.equal((await request(path,{method:'POST',headers:{'Content-Type':'application/json'},body:new ReadableStream({start(c){c.enqueue(bytes);c.close()}}),duplex:'half'})).status,413)
+  assert.equal((await request(path,{method:'POST',headers:{'Content-Type':'application/json',Origin:base},body:new ReadableStream({start(c){c.enqueue(bytes);c.close()}}),duplex:'half'})).status,413)
   assert.equal((await post(path,{}, {'Sec-Fetch-Site':'cross-site'})).status,403)
  }
  console.log('PASS malformed JSON, oversized fixed and streamed bodies, unsupported types and cross-site rejection')
@@ -57,6 +57,13 @@ try{
  assert(queued.some(q=>q.message.subject==='We received your Booth Marketing growth audit request'))
  assert(queued.some(q=>q.message.subject==='Your Booth Marketing call is booked'))
  console.log('PASS durable transactional notification queue; no provider key, no email sent')
+ assert.equal((await request('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:process.env.ADMIN_PASSWORD})})).status,403)
+ assert.equal((await post('/api/admin/login',{password:process.env.ADMIN_PASSWORD},{Origin:'https://untrusted.example','X-Forwarded-Host':'untrusted.example','X-Forwarded-Proto':'https'})).status,403)
+ const health=await request('/api/health')
+ assert.deepEqual(await health.json(),{ready:true})
+ const csp=(await request('/')).headers.get('content-security-policy')
+ assert(csp&&!csp.includes("'unsafe-eval'"))
+ assert.equal((await request('/admin/audits')).status,307)
  const login=await post('/api/admin/login',{password:process.env.ADMIN_PASSWORD})
  assert.equal(login.status,200)
  const cookie=login.headers.getSetCookie().find(v=>/^booth_admin_session=authenticated\./.test(v)).split(';')[0]

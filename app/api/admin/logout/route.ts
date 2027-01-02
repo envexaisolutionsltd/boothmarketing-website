@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { sameOrigin } from '@/lib/security'
 
 export async function POST(request: Request) {
-  if(!sameOrigin(request))return NextResponse.json({error:'Invalid request'},{status:403})
+  if(!sameOrigin(request,true))return NextResponse.json({error:'Invalid request'},{status:403})
   const response = NextResponse.redirect(new URL('/admin/login', request.url), 303)
   response.cookies.set('booth_admin_session', '', {
     httpOnly: true,

@@ -3,6 +3,8 @@ import postgres, { type TransactionSql } from 'postgres'
 let client: ReturnType<typeof postgres> | null = null
 
 export function db() {
+  // Defense in depth: no preview may open a production database connection.
+  if (process.env.VERCEL_ENV === 'preview' || process.env.NEXT_PUBLIC_BOOTH_PREVIEW === 'true') throw new Error('Database access is disabled in previews')
   const url = process.env.POSTGRES_URL
   if (!url) throw new Error('POSTGRES_URL is not configured')
   if (!client) {

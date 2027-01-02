@@ -8,6 +8,6 @@ export async function GET(){
   await db()`SELECT 1`
   const rows=await db()`SELECT column_name FROM information_schema.columns WHERE table_schema='public' AND table_name='leads'`
   const columns=new Set(rows.map((row:any)=>String(row.column_name))),missingColumns=requiredLeadColumns.filter(column=>!columns.has(column)),leadsTableReady=rows.length>0&&missingColumns.length===0,ready=adminConfigured&&leadsTableReady
-  return NextResponse.json({ready,checks:{adminConfigured,databaseConnected:true,leadsTableReady},...(missingColumns.length?{missingLeadColumns:missingColumns}:{})},{status:ready?200:503,headers:{'Cache-Control':'no-store'}})
- }catch{return NextResponse.json({ready:false,checks:{adminConfigured,databaseConnected:false,leadsTableReady:false}},{status:503,headers:{'Cache-Control':'no-store'}})}
+  return NextResponse.json({ready},{status:ready?200:503,headers:{'Cache-Control':'no-store'}})
+ }catch{return NextResponse.json({ready:false},{status:503,headers:{'Cache-Control':'no-store'}})}
 }

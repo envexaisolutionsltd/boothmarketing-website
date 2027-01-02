@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { db, protectPrivateTable } from './db'
 
 export function clientIp(request:Request){
-  const address=request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
+  const address=(process.env.VERCEL==='1' ? request.headers.get('x-vercel-forwarded-for')||request.headers.get('x-forwarded-for') : request.headers.get('x-forwarded-for'))?.split(',')[0]?.trim()
   return address&&isIP(address)?address:'unknown'
 }
 
@@ -33,14 +33,18 @@ export async function rateLimit(key:string,limit:number,windowMs:number){
   return {ok:count<=limit,remaining:Math.max(0,limit-count),retryAfter:Math.max(1,Number(rows[0].retry_after))}
 }
 
-export function sameOrigin(request:Request){
+export function sameOrigin(request:Request, requireOrigin=false){
   if(request.headers.get('sec-fetch-site')==='cross-site')return false
   const origin=request.headers.get('origin')
-  if(!origin)return true
+  if(!origin)return !requireOrigin
   try{
-    const host=request.headers.get('x-forwarded-host')||request.headers.get('host')
-    const protocol=request.headers.get('x-forwarded-proto')||new URL(request.url).protocol.slice(0,-1)
-    return Boolean(host)&&new URL(origin).origin===`${protocol}://${host}`
+    // Do not accept an origin based on untrusted forwarded host/protocol headers.
+    const url=new URL(request.url)
+    const claimed=new URL(origin)
+    const host=request.headers.get('host')||url.host
+    if(!/^(?:[a-z0-9.-]+|\[[0-9a-f:]+\])(?::\d+)?$/i.test(host))return false
+    const protocol=process.env.VERCEL==='1'?'https:':url.protocol
+    return origin===claimed.origin&&claimed.origin===new URL(protocol+'//'+host).origin
   }catch{return false}
 }
 

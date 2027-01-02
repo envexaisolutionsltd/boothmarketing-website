@@ -15,7 +15,7 @@ async function signSession(secret: string, expiresAt: number) {
 
 export async function POST(request: Request) {
   try {
-    if(!sameOrigin(request)) return NextResponse.json({error:'Invalid request'},{status:403})
+    if(!sameOrigin(request,true)) return NextResponse.json({error:'Invalid request'},{status:403})
     const { password }=await readJsonObject(request,4096)
     const ip=clientIp(request)
     const gate=await rateLimit(`admin-login:${ip}`,8,15*60*1000)
