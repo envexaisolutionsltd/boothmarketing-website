@@ -95,7 +95,8 @@ try{
  const repeat=await post(importPath,{rows:[legacy]},{Cookie:cookie})
  assert.deepEqual(await repeat.json(),{inserted:0,duplicates:1,invalid:0})
  const popeRows=await sql`SELECT source,status,consent,do_not_contact FROM leads WHERE email='pope@example.test'`
- assert.deepEqual(popeRows,[{source:'POPE_DROPS',status:'PROSPECT',consent:false,do_not_contact:true}])
+ assert.equal(popeRows.length,1)
+ assert.deepEqual({...popeRows[0]},{source:'POPE_DROPS',status:'PROSPECT',consent:false,do_not_contact:true})
  assert.equal(Number((await sql`SELECT count(*) FROM notification_outbox`)[0].count),4)
  const pope=await request(popePage,{headers:{Cookie:cookie}})
  assert.equal(pope.status,200)
