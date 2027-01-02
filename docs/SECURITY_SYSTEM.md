@@ -1,0 +1,8 @@
+# Security System — /admin/ss
+This is a private, native security advisory monitor, not a penetration test.
+- Daily at 07:00 UTC via the Vercel scheduler configured in vercel.json. Requires CRON_SECRET (32+ random characters) in Production; no secret in source. The route fails closed without it. Manual scan and acknowledgment require the existing admin session.
+- GitHub global reviewed npm advisories queried against exact lockfile versions, CISA KEV cross-reference, and NVD score enrichment of the top three CVEs per scan. Source errors and pagination caps are labeled partial. No package names or advisory URLs are supplied by visitors. Unreviewed/malware advisories and operating-system/hosting vulnerabilities are outside this monitor's coverage.
+- Alerts are persisted by GHSA ID, repeat hits update last-seen, and priority/affected-version changes reopen the unread alert. Acknowledgement is not remediation. New/changed notices appear in the internal inbox. No email or Telegram is sent.
+- Optional server-scoped SECURITY_GITHUB_TOKEN (for rate limits), SECURITY_NVD_API_KEY, SECURITY_ANTHROPIC_KEY and SECURITY_AI_MODEL. AI receives only public advisory identifiers, severity, affected versions and fixes; it cannot take actions. Without these settings, deterministic triage remains active.
+- Private tables are protected with RLS and grants revoked; previews cannot reach the database. The database is created only via authenticated or authenticated cron code.
+- Test on disposable DB and mock external sources. Check scheduled run history, verify backup recovery separately, and keep dependencies up to date. Confirm a proposed patch by CI and independently repeat the relevant security check.
