@@ -3,8 +3,8 @@
 import { useState } from 'react'
 import { Search } from 'lucide-react'
 
-export type Booking = { id: string; date: string; time: string; name: string; email: string; company: string; notes: string }
-type Period = 'all' | 'today' | 'future' | 'past'
+import { bookingMatches, bookingPeriod, type Booking, type Period } from '@/lib/booking-ledger'
+export type { Booking } from '@/lib/booking-ledger'
 const periods: {value:Period;label:string}[] = [
   {value:'all',label:'All records'}, {value:'today',label:'Today'}, {value:'future',label:'Future'}, {value:'past',label:'Past'}
 ]
@@ -34,11 +34,11 @@ export default function BookingLedger({current,past,today,limit}: {current:Booki
   const [query,setQuery]=useState('')
   const [period,setPeriod]=useState<Period>('all')
   const term=query.trim().toLowerCase()
-  const matches=(booking:Booking)=>!term||[booking.name,booking.email,booking.company,booking.date,booking.time,booking.id].some(v=>v.toLowerCase().includes(term))
+  const matches=(booking:Booking)=>bookingMatches(booking,term)
   const groups=[
-    {period:'today',title:'Today',rows:current.filter(b=>b.date===today&&matches(b)),empty:'No bookings today.'},
-    {period:'future',title:'Future appointments',rows:current.filter(b=>b.date>today&&matches(b)),empty:'No upcoming bookings.'},
-    {period:'past',title:'Past appointments',rows:past.filter(matches),empty:'No past bookings.'}
+    {period:'today',title:'Today',rows:current.filter(b=>bookingPeriod(b,today)==='today'&&matches(b)),empty:'No bookings today.'},
+    {period:'future',title:'Future appointments',rows:current.filter(b=>bookingPeriod(b,today)==='future'&&matches(b)),empty:'No upcoming bookings.'},
+    {period:'past',title:'Past appointments',rows:past.filter(b=>bookingPeriod(b,today)==='past'&&matches(b)),empty:'No past bookings.'}
   ].filter(g=>period==='all'||period===g.period)
   const count=groups.reduce((sum,g)=>sum+g.rows.length,0)
   return <>
