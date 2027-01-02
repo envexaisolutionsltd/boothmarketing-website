@@ -19,7 +19,7 @@ export async function middleware(request: NextRequest) {
       return NextResponse.json({ error: 'Not available in the design preview. No data was submitted.' }, { status: 403, headers })
     }
     const publicPages = new Set(['/', '/websites', '/what-we-automate', '/prototypes', '/how-it-works', '/about', '/agent-info', '/guides/what-to-automate-first', '/guides/website-not-generating-enquiries', '/work', '/work/northstead-commercial-risk', '/work/graft-haus-gym', '/work/purple-door-leeds', '/automation-audit', '/book', '/faq', '/privacy', '/terms', '/robots.txt', '/sitemap.xml', '/booth-marketing-logo.png', '/growth-social.png', '/booth-marketing-mark.svg'])
-    const publicAsset = pathname.startsWith('/_next/static/') || ['/work/northstead.png','/work/graft-haus.png','/work/purple-door.png'].includes(pathname)
+    const publicAsset = pathname.startsWith('/_next/static/') || ['/work/northstead.png','/work/graft-haus.png','/work/purple-door.png'].includes(pathname) || /^\/work\/(northstead|graft-haus|purple-door)-(720|1440)\.webp$/.test(pathname)
     if (!publicPages.has(pathname) && !publicAsset) return new NextResponse('Not available in the design preview.', { status: 404, headers })
     const response = NextResponse.next()
     Object.entries(headers).forEach(([key,value]) => response.headers.set(key,value))
@@ -61,6 +61,8 @@ export async function middleware(request: NextRequest) {
   if (!authenticated) {
     if (adminApi) return NextResponse.json({error:'Unauthorised'},{status:401,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'}})
     const response = NextResponse.redirect(new URL('/admin/login', request.url))
+    response.headers.set('Cache-Control','private, no-store')
+    response.headers.set('X-Robots-Tag','noindex, nofollow')
     response.cookies.delete('booth_admin_session')
     if (isAlpha) response.headers.set('X-Robots-Tag', 'noindex, nofollow')
     return response

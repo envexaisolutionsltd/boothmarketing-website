@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import Image from 'next/image'
 import { ArrowUpRight, Bot, Workflow, Target, Layers3, ScanSearch, ListChecks, Braces, Rocket, Settings2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 
@@ -28,7 +27,7 @@ export const projects=[
   {name:'Purple Door Leeds',category:'Hospitality · independent concept',image:'/work/purple-door.png',href:'/work/purple-door-leeds'},
 ] as const
 export function ProjectCards() {
-  return <div className="studio-project-grid">{projects.map(project=><Link key={project.name} href={project.href} className="studio-project"><div className="studio-project-image"><Image src={project.image} alt={`${project.name} independent website concept`} fill sizes="(max-width: 700px) 90vw, (max-width: 960px) 45vw, 30vw" className="object-cover object-top"/></div><div className="studio-project-body"><p>{project.category}</p><h3>{project.name}<ArrowUpRight size={18}/></h3></div></Link>)}</div>
+  return <div className="studio-project-grid">{projects.map(project=><Link key={project.name} href={project.href} className="studio-project"><div className="studio-project-image"><img src={project.image.replace('.png','-720.webp')} srcSet={project.image.replace('.png','-720.webp')+' 720w, '+project.image.replace('.png','-1440.webp')+' 1440w'} alt={project.name+' independent website concept'} width={1440} height={900} sizes="(max-width: 700px) 90vw, (max-width: 960px) 45vw, 30vw" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-top"/></div><div className="studio-project-body"><p>{project.category}</p><h3>{project.name}<ArrowUpRight size={18}/></h3></div></Link>)}</div>
 }
 export const processSteps=[
  {title:'Diagnose',text:'Find where time and opportunities are being lost.',icon:ScanSearch},
