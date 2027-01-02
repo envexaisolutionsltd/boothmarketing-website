@@ -42,7 +42,7 @@ export function sameOrigin(request:Request, requireOrigin=false){
     const url=new URL(request.url)
     const claimed=new URL(origin)
     const host=request.headers.get('host')||url.host
-    if(!/^(?:[a-z0-9.-]+|\\[[0-9a-f:]+\\])(?::\\d+)?$/i.test(host))return false
+    if(!/^(?:[a-z0-9.-]+|\[[0-9a-f:]+\])(?::\d+)?$/i.test(host))return false
     const protocol=process.env.VERCEL==='1'?'https:':url.protocol
     return origin===claimed.origin&&claimed.origin===new URL(protocol+'//'+host).origin
   }catch{return false}
