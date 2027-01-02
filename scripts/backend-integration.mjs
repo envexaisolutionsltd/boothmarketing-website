@@ -157,7 +157,12 @@ try{
  assert.equal((await request('/admin/ss')).status,307)
  const ss=await request('/admin/ss',{headers:{Cookie:cookie}})
  assert.equal(ss.status,200);assert((await ss.text()).includes('Security System'))
- assert.equal((await request('/api/cron/security')).status,503)
+ for(const path of ['/api/cron/security','/api/cron/notifications']){
+  const result=await request(path)
+  assert.equal(result.status,503)
+  assert.match(result.headers.get('cache-control')||'',/no-store/)
+  assert.match(result.headers.get('x-robots-tag')||'',/noindex/)
+ }
  const securityTables=await sql`SELECT relname,relrowsecurity,has_table_privilege('anon',oid,'SELECT') AS anon_read,has_table_privilege('authenticated',oid,'INSERT') AS auth_write FROM pg_class WHERE relname IN ('security_scan_runs','security_alerts')`
  assert.equal(securityTables.length,2)
  assert(securityTables.every(t=>t.relrowsecurity&&!t.anon_read&&!t.auth_write))
