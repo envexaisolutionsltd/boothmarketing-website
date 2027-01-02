@@ -69,7 +69,7 @@ try{
  assert.equal(login.status,200)
  const cookie=login.headers.getSetCookie().find(v=>/^booth_admin_session=authenticated\./.test(v)).split(';')[0]
  const loginCookie=login.headers.getSetCookie().find(v=>v.startsWith('booth_admin_session=authenticated.'))
- for(const flag of ['HttpOnly','Secure','SameSite=Strict','Path=/'])assert(loginCookie.includes(flag),flag)
+ for(const flag of ['HttpOnly','Secure','SameSite=Strict','Path=/'])assert(loginCookie.toLowerCase().includes(flag.toLowerCase()),flag)
  const expiredPayload='authenticated.'+(Math.floor(Date.now()/1000)-60)
  const expired=expiredPayload+'.'+createHmac('sha256',process.env.ADMIN_PASSWORD).update(expiredPayload).digest('hex')
  const forged=cookie.slice(0,-1)+(cookie.endsWith('a')?'b':'a')
