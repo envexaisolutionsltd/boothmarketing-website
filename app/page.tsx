@@ -9,7 +9,10 @@ import { ObjectionFAQ } from '../components/BuyerStory'
 import GrowthDiagnostic from '../components/GrowthDiagnostic'
 import AutomationROICalculator from '../components/AutomationROICalculator'
 
-export const metadata = pageMetadata("/", "Conversion websites & AI automation for UK service businesses", "More enquiries. Less admin. Booth Marketing builds conversion-focused websites and practical connected workflows for growing service businesses.")
+export const metadata = {
+  ...pageMetadata("/", "Conversion websites & AI automation for UK service businesses", "More enquiries. Less admin. Booth Marketing builds conversion-focused websites and practical connected workflows for growing service businesses."),
+  other: { 'business-profile-verification': '3nUik_yzm6XHsW2Cw5sdUQkkbh7jw8zr5hH7jXtH2xg' },
+}
 export default function Page(){
  return <div className="booth-public booth-studio"><SiteHeader/><main id="main-content">
   <section className="studio-hero growth-hero"><div className="studio-shell studio-hero-grid">
