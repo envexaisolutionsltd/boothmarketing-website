@@ -17,10 +17,11 @@ export function normalizePopeRow(raw:unknown):PopeRow|null {
  const phone=field(pick('phone','phoneNumber'),80)
  let website=field(pick('website','websiteUrl','url'),500)
  if(website){try{const u=new URL(/^https?:\/\//i.test(website)?website:'https://'+website);if(!['http:','https:'].includes(u.protocol)||u.username||u.password||!u.hostname.includes('.'))return null;website=u.href}catch{return null}}
- const sourceId=field(pick('id','sourceId','leadId'),160)
+ const rawId=pick('id','sourceId','leadId')
+ const sourceId=field(typeof rawId==='number'&&Number.isSafeInteger(rawId)?String(rawId):rawId,160)
  const originalStatus=field(pick('status'),80).toUpperCase().replace(/[^A-Z0-9]+/g,'_')
  const statuses:Record<string,LeadStatus>={COLD_LEAD:'PROSPECT',PROSPECT:'PROSPECT',NEW:'PROSPECT',CONTACTED:'CONTACTED',QUALIFIED:'QUALIFIED',BOOKED:'BOOKED',CLOSED_WON:'CLOSED_WON',CLOSED_LOST:'CLOSED_LOST',WON:'CLOSED_WON',LOST:'CLOSED_LOST'}
- const doNotContact=parseFlag(pick('doNotContact','optedOut','unsubscribed'))||['DO_NOT_CONTACT','UNSUBSCRIBED','OPTED_OUT'].includes(originalStatus)
+ const doNotContact=Object.entries(raw).some(([k,v])=>['donotcontact','optedout','unsubscribed'].includes(key(k))&&parseFlag(v))||['DO_NOT_CONTACT','UNSUBSCRIBED','OPTED_OUT'].includes(originalStatus)
  const notes=[field(pick('notes'),3000),field(pick('description','companySummary'),1200),field(pick('location','address'),350)&&'Location: '+field(pick('location','address'),350),field(pick('jobTitle'),150)&&'Job title: '+field(pick('jobTitle'),150),originalStatus&&'Legacy status: '+originalStatus,field(pick('source'),100)&&'Legacy source: '+field(pick('source'),100),sourceId&&'Legacy ID: '+sourceId].filter(Boolean).join('\n').slice(0,6000)
  const created=field(pick('createdAt','submitted'),80)
  const createdAt=created&&Number.isFinite(Date.parse(created))?new Date(created).toISOString():null
