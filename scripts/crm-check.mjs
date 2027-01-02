@@ -34,3 +34,15 @@ assert.match(read('app/admin/leads/new/page.tsx'),/source:'OUTBOUND_PROSPECT',st
 assert.match(read('app/admin/leads/new/page.tsx'),/consent:false/)
 assert.doesNotMatch(read('app/admin/leads/[id]/page.tsx'),/deleteLead|Delete this test lead/)
 console.log('CRM checks passed: date validation, UK day boundary, follow-up rules, spreadsheet injection, session signing, route/action protection and prospect distinction.')
+
+import {normalizePopeRow,parsePopeCSV} from '../lib/pope-drops.ts'
+const old=normalizePopeRow({companyName:'Example',email:'TEST@example.test',website:'example.test',status:'COLD_LEAD',optedOut:true,notes:'Legacy note'})
+assert.equal(old.email,'test@example.test')
+assert.equal(old.status,'PROSPECT')
+assert.equal(old.doNotContact,true)
+assert.equal(old.website,'https://example.test/')
+assert.equal(normalizePopeRow({company:'A',email:'bad'}),null)
+assert.equal(normalizePopeRow({company:'A',website:'javascript:alert(1)'}),null)
+assert.deepEqual(parsePopeCSV('Company Name,Email Address,Description\r\n"Example, Ltd",test@example.test,"Line one\nline two"'),[{'Company Name':'Example, Ltd','Email Address':'test@example.test',Description:'Line one\nline two'}])
+assert.throws(()=>parsePopeCSV('Company Name,Email\n"unterminated'))
+console.log('PASS Pope Drops CSV validation, source status and opt-out mapping')
