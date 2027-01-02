@@ -60,7 +60,18 @@ try{
  const csv=await request('/api/admin/leads/export',{headers:{Cookie:cookie}})
  assert.equal(csv.status,200)
  assert.match(await csv.text(),/lead@example\.test/)
- assert.equal((await request('/admin/bookings',{headers:{Cookie:cookie}})).status,200)
+ const unauthBookings=await request('/admin/bookings')
+ assert.equal(unauthBookings.status,307)
+ assert(!((await unauthBookings.text()).includes('booking@example.test')))
+ // These direct fixtures are confined to the guarded disposable database.
+ await sql`INSERT INTO bookings(id,booking_date,booking_time,name,email,company) VALUES
+ ('qa-past',(CURRENT_TIMESTAMP AT TIME ZONE 'Europe/London')::date-1,'09:00','Past QA','past@example.test','Past Fixture'),
+ ('qa-today',(CURRENT_TIMESTAMP AT TIME ZONE 'Europe/London')::date,'09:00','Today QA','today@example.test','Today Fixture')`
+ const bookingPage=await request('/admin/bookings',{headers:{Cookie:cookie}})
+ assert.equal(bookingPage.status,200)
+ const bookingHtml=await bookingPage.text()
+ for(const expected of ['Today','Future appointments','Past appointments','Today Fixture','Past Fixture','booking@example.test'])assert(bookingHtml.includes(expected),expected)
+ console.log('PASS private booking overview includes synthetic today, future and past records')
  const privateTables=await sql`SELECT relname,relrowsecurity,has_table_privilege('anon',oid,'SELECT') AS anon_read,has_table_privilege('authenticated',oid,'INSERT') AS auth_write FROM pg_class WHERE relname IN ('bookings','leads','lead_activity','notification_outbox','request_rate_limits')`
  assert.equal(privateTables.length,5)
  assert(privateTables.every(t=>t.relrowsecurity&&!t.anon_read&&!t.auth_write))
